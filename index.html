@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>車城國小｜校園防震特攻隊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   自建輕量 CSS（不使用 Tailwind CDN）
+   ⚠️ 維護提醒：本檔所有 class 都定義在這裡。
+      日後新增 class 必須回到此區塊補規則，否則樣式會「靜默失效」。
+   ============================================================ */
+:root{
+  --ink:#1c2340; --ink-2:#47506e; --ink-3:#7a829c;
+  --river:#1d3557; --river-2:#2a5a8f; --fog:#eef2f7; --fog-2:#dfe6f0;
+  --red:#d9480f; --red-2:#f0641e; --red-bg:#fff0e6;
+  --gold:#c9962b; --gold-bg:#fbf3df;
+  --green:#2f7d4f; --green-bg:#e3f4ea;
+  --line:#d8deea; --card:#ffffff; --r:14px;
+  --shadow:0 4px 18px rgba(22,50,92,.08);
+}
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;color:var(--ink);background:var(--fog);line-height:1.7;font-size:16px;min-height:100vh;display:flex;flex-direction:column}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--river-2)}
+img{max-width:100%}
+
+/* ---------- 版面 ---------- */
+.wrap{width:100%;max-width:1040px;margin:0 auto;padding:0 16px}
+.main{flex:1;padding:20px 0 40px}
+.row{display:flex;align-items:center;gap:10px}
+.row-wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.stack>*+*{margin-top:14px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.mt-1{margin-top:6px}.mt-2{margin-top:12px}.mt-3{margin-top:20px}
+.center{text-align:center}
+.muted{color:var(--ink-3)}
+.small{font-size:13px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.pre{white-space:pre-wrap;word-break:break-word}
+
+/* ---------- Header ---------- */
+.header{background:var(--river);color:#fff;position:sticky;top:0;z-index:30;overflow:hidden}
+.header-in{display:flex;align-items:center;gap:12px;min-height:62px}
+.brand{flex:1;min-width:0}
+.brand-sub{font-size:12px;opacity:.75;letter-spacing:.08em}
+.brand-title{font-family:'Noto Serif TC',serif;font-weight:900;font-size:20px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.version-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:12px;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.version-badge:hover{background:rgba(255,255,255,.3)}
+.user-chip{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+.icon-btn{width:44px;height:44px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;color:inherit}
+.icon-btn:hover{background:rgba(255,255,255,.12)}
+
+/* ---------- 橫幅 ---------- */
+.env-banner{font-size:13px;padding:6px 0;text-align:center;background:var(--green-bg);color:var(--green)}
+.env-banner.dev{background:var(--gold-bg);color:#7a5a12}
+.err-banner{position:sticky;top:62px;z-index:29;background:var(--red);color:#fff;text-align:center;padding:10px 16px;font-size:14px}
+
+/* ---------- 卡片與元件 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.card-tight{padding:14px 16px}
+.card-title{font-family:'Noto Serif TC',serif;font-weight:900;font-size:22px;line-height:1.35}
+.card-sub{color:var(--ink-2);font-size:15px}
+.section-title{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--fog-2);color:var(--ink-2);white-space:nowrap}
+.tag-red{background:var(--red-bg);color:var(--red)}
+.tag-gold{background:var(--gold-bg);color:#7a5a12}
+.tag-green{background:var(--green-bg);color:var(--green)}
+.tag-blue{background:#e4ecf8;color:var(--river-2)}
+.scene{background:linear-gradient(180deg,#dfe7f2,#f4f7fb);border:1px dashed #b9c6db;border-radius:12px;padding:14px 16px;color:var(--ink-2)}
+.prompt-box{background:#0f1b33;color:#e6ecf7;border-radius:12px;padding:14px 16px;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;line-height:1.65}
+
+/* ---------- 按鈕 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;font-size:15px;transition:transform .08s,background .15s;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--red);color:#fff}
+.btn-primary:hover{background:var(--red-2)}
+.btn-dark{background:var(--river);color:#fff}
+.btn-dark:hover{background:var(--river-2)}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{background:var(--fog)}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+
+/* ---------- 表單 ---------- */
+.label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.input,.textarea,.select{width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;min-height:46px;outline:none;transition:border .15s}
+.textarea{min-height:120px;resize:vertical;line-height:1.7}
+.input:focus,.textarea:focus,.select:focus{border-color:var(--river-2);box-shadow:0 0 0 3px rgba(35,75,132,.15)}
+.input.bad,.textarea.bad{border-color:var(--red)}
+.counter{font-size:12px;color:var(--ink-3);text-align:right;margin-top:4px}
+.counter.ok{color:var(--green)}
+.field-err{font-size:13px;color:var(--red);margin-top:4px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--red);flex-shrink:0}
+
+/* ---------- 關卡導覽（桌機） ---------- */
+.stepper{display:flex;gap:8px;margin-bottom:16px}
+.step-pill{flex:1;min-width:0;border-radius:12px;padding:10px 8px;background:#fff;border:1px solid var(--line);text-align:center;font-size:13px;line-height:1.35;color:var(--ink-2)}
+.step-pill .num{display:block;font-weight:900;font-size:15px;color:var(--ink)}
+.step-pill.done{background:var(--green-bg);border-color:#bfe2cd;color:var(--green)}
+.step-pill.done .num{color:var(--green)}
+.step-pill.active{background:var(--river);border-color:var(--river);color:#fff}
+.step-pill.active .num{color:#fff}
+.step-pill.locked{opacity:.5;cursor:not-allowed}
+.xp-bar{height:10px;background:var(--fog-2);border-radius:999px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:999px;transition:width .5s}
+
+/* ---------- Accordion ---------- */
+.acc{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.acc+.acc{margin-top:10px}
+.acc>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;display:flex;gap:10px;align-items:flex-start}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::before{content:'▸';color:var(--ink-3);transition:transform .2s;flex-shrink:0}
+.acc[open]>summary::before{transform:rotate(90deg)}
+.acc-body{padding:0 16px 16px}
+.acc.ok{border-color:#9fd3b3;background:#f6fcf8}
+.acc.ng{border-color:#f0b6b0;background:#fff8f7}
+.opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer;background:#fff}
+.opt input{width:18px;height:18px;accent-color:var(--river-2);flex-shrink:0}
+.opt:hover{background:var(--fog)}
+.feedback{margin-top:10px;font-size:14px;padding:8px 12px;border-radius:10px}
+.feedback.ok{background:var(--green-bg);color:var(--green)}
+.feedback.ng{background:var(--red-bg);color:var(--red)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;background:#e4ecf8;color:var(--river-2);font-size:14px;font-weight:500;text-align:left;line-height:1.4;border:1px solid #c5d5ee}
+.chip:hover{background:#d3e0f3}
+.chip:active{transform:scale(.97)}
+.example-box{background:var(--gold-bg);border:1px solid #efd9a2;border-radius:12px;padding:14px 16px}
+
+/* ---------- 學習單 / 語音 ---------- */
+.ws-sec{margin-top:22px}
+.ws-sec-title{font-family:'Noto Serif TC',serif;font-weight:900;font-size:18px;color:var(--river);display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;border-left:5px solid var(--red);padding-left:10px}
+.ws-item{margin-top:10px}
+.ws-mark{flex-shrink:0}
+.voice-wrap{position:relative}
+.voice-wrap .input{padding-right:54px}
+.voice-wrap .textarea{padding-right:54px}
+.mic-btn{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;background:#e4ecf8;font-size:18px;display:flex;align-items:center;justify-content:center}
+.mic-btn:hover{background:#d3e0f3}
+.mic-btn.on{background:var(--red);animation:micpulse 1s infinite}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(184,50,42,.5)}100%{box-shadow:0 0 0 12px rgba(184,50,42,0)}}
+
+/* ---------- Video ---------- */
+.video{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* ---------- Skeleton ---------- */
+.skel{background:linear-gradient(90deg,#e6ebf3 25%,#f3f6fa 50%,#e6ebf3 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:8px;height:14px}
+.skel+.skel{margin-top:10px}
+.skel-lg{height:40px}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+
+/* ---------- Toast ---------- */
+.toast-box{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:8px;max-width:calc(100% - 32px)}
+.toast{background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:14px;animation:toastin .25s ease-out}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+.toast.xp{background:var(--gold)}
+@keyframes toastin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- Modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(15,27,51,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal-wide{max-width:760px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.modal-title{font-family:'Noto Serif TC',serif;font-weight:900;font-size:20px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.close-x{width:40px;height:40px;border-radius:10px;font-size:20px;color:var(--ink-3)}
+.close-x:hover{background:var(--fog)}
+.badge-big{font-size:72px;line-height:1;animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+
+/* ---------- Bottom Sheet ---------- */
+.sheet-overlay{position:fixed;inset:0;background:rgba(15,27,51,.45);z-index:55}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:56;background:#fff;border-radius:20px 20px 0 0;max-height:90vh;overflow:auto;padding:10px 18px 22px;box-shadow:0 -10px 30px rgba(0,0,0,.2);transform:translateY(100%);transition:transform .3s ease,visibility .3s;max-width:760px;margin:0 auto;visibility:hidden}
+.sheet.open{transform:translateY(0);visibility:visible}
+.sheet-grip{width:44px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 12px}
+
+/* ---------- Drawer（Hamburger） ---------- */
+.drawer-overlay{position:fixed;inset:0;background:rgba(15,27,51,.45);z-index:50}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:86vw;background:#fff;z-index:51;padding:18px;transform:translateX(-100%);transition:transform .25s ease;overflow:auto}
+.drawer.open{transform:none}
+.drawer-item{display:flex;width:100%;gap:10px;align-items:center;text-align:left;padding:12px;border-radius:12px;min-height:48px}
+.drawer-item:hover{background:var(--fog)}
+.drawer-item.active{background:var(--river);color:#fff}
+.drawer-item.locked{opacity:.45}
+
+/* ---------- 作品牆 ---------- */
+.work{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.work-title{font-weight:700;line-height:1.4}
+
+/* ---------- 教師主控台 ---------- */
+.stat{border-radius:12px;padding:12px 14px;border:1px solid}
+.stat-n{font-size:26px;font-weight:900;line-height:1.2}
+.stat-blue{background:#e4ecf8;border-color:#c5d5ee;color:var(--river-2)}
+.stat-green{background:var(--green-bg);border-color:#bfe2cd;color:var(--green)}
+.stat-gold{background:var(--gold-bg);border-color:#efd9a2;color:#7a5a12}
+.stat-red{background:var(--red-bg);border-color:#f1c3bd;color:var(--red)}
+.seg{display:inline-flex;background:var(--fog-2);border-radius:12px;padding:3px}
+.seg button{min-height:38px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:700;color:var(--ink-2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+.table th{background:var(--fog);text-align:left;padding:10px 12px;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.table td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+.table tr:hover td{background:#fafbfd}
+.clamp-2,.clamp-4{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.clamp-2{-webkit-line-clamp:2}
+.clamp-4{-webkit-line-clamp:4}
+.mini-bar{height:8px;background:var(--fog-2);border-radius:999px;overflow:hidden;min-width:80px}
+.mini-fill{height:100%;background:var(--river-2)}
+.mini-fill.full{background:var(--green)}
+.field-block{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.field-label{font-size:12px;font-weight:700;color:var(--ink-3)}
+.kebab-menu{position:fixed;z-index:70;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;min-width:170px}
+.kebab-item{display:flex;width:100%;gap:8px;align-items:center;padding:10px 12px;border-radius:8px;font-size:14px;text-align:left}
+.kebab-item:hover{background:var(--fog)}
+.kebab-item.danger{color:var(--red)}
+.kebab-btn{width:36px;height:36px;border-radius:8px;font-size:20px;line-height:1;color:var(--ink-2)}
+.kebab-btn:hover{background:var(--fog)}
+
+/* ---------- Footer ---------- */
+.footer{background:#fff;border-top:1px solid var(--line);padding:16px 0;font-size:13px;color:var(--ink-3)}
+.link-btn{color:var(--river-2);text-decoration:underline;font-size:13px}
+
+/* ---------- 響應式 ---------- */
+.only-mobile{display:none}
+@media (max-width:760px){
+  .only-mobile{display:inline-flex}
+  .only-desktop{display:none}
+  .brand-title{font-size:17px}
+  .card{padding:16px}
+  .card-title{font-size:19px}
+  .main{padding-top:14px}
+  .toast-box{left:16px;right:16px;top:74px;bottom:auto}
+  .modal{padding:18px}
+}
+
+/* ---------- 防震特攻隊專屬元件 ---------- */
+.shake{display:inline-block;animation:shake 3.2s infinite}
+@keyframes shake{0%,86%,100%{transform:none}88%{transform:translateX(-2px) rotate(-4deg)}91%{transform:translateX(2px) rotate(4deg)}94%{transform:translateX(-2px) rotate(-2deg)}97%{transform:translateX(2px)}}
+.quake-line{position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,var(--gold) 0 14px,transparent 14px 22px);opacity:.7;pointer-events:none}
+.chip.on{background:var(--river);color:#fff;border-color:var(--river)}
+.upload-box{border:2px dashed #c5d5ee;border-radius:12px;padding:14px;background:#fff}
+.thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.thumb{position:relative;display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--fog);aspect-ratio:4/3}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-ph{display:flex;align-items:center;justify-content:center;height:100%;font-size:13px;color:var(--ink-2);text-align:center;padding:6px;line-height:1.4}
+.thumb-x{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:15px}
+.thumb-sm{width:72px;flex-shrink:0}
+.spot-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.spot-wrap img{display:block;width:100%}
+.spot{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--river);color:var(--river);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.spot.on{background:var(--red);border-color:var(--red);color:#fff}
+.campus-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px}
+.campus-card img{border-radius:8px;aspect-ratio:4/3;object-fit:cover;width:100%;background:var(--fog)}
+.campus-card.on{border-color:var(--red);background:var(--red-bg)}
+.plan-big{width:100%;border-radius:10px;border:1px solid var(--line)}
+
+/* ⚠️ .hidden 必須放在所有 display 規則之後 */
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<!-- ============ Header ============ -->
+<header class="header">
+  <div class="quake-line"></div>
+  <div class="wrap header-in">
+    <button class="icon-btn only-mobile hidden" id="hamburgerBtn" aria-label="開啟關卡選單" onclick="openDrawer()">☰</button>
+    <span class="shake" style="font-size:28px" aria-hidden="true">🧅</span>
+    <div class="brand">
+      <div class="brand-sub">車城國小｜四年級 自然 × 資訊 × 防災教育</div>
+      <div class="brand-title">校園防震特攻隊：製作我們的專屬逃生秘笈</div>
+    </div>
+    <span class="user-chip only-desktop hidden" id="userChip"></span>
+    <button class="version-badge" id="versionBadge" onclick="openChangelog()">v1.0</button>
+  </div>
+</header>
+<div class="env-banner" id="envBanner"></div>
+<div class="err-banner hidden" id="errBanner">⚠️ 系統暫時無法連線，請確認網路後重新整理頁面。</div>
+
+<main class="main">
+<div class="wrap">
+
+  <!-- ============ 登入 ============ -->
+  <section id="viewLogin">
+    <div class="grid-2">
+      <div class="card stack">
+        <div class="tag tag-red">🚨 今天的任務</div>
+        <div class="card-title">地震來了，你知道在學校每個角落該怎麼辦嗎？</div>
+        <p class="card-sub">臺灣位在地震帶上，地震隨時可能發生。加入「校園防震特攻隊」，學會正確的避難方法，再實地踏查校園，替全校師生做一份「看得懂、用得上」的逃生秘笈！</p>
+        <div class="scene small">
+          📚 第一關　因材網防災特訓（影片＋練習題）<br>
+          🐱 第二關　消防署防震闖關，拿到「居家防震小答人」獎狀<br>
+          🤖 第三關　問 e度防震教官，破解防災迷思<br>
+          📝 第四關　「逃出吧！地震小尖兵」學習單（可語音輸入、自動存檔）<br>
+          🗺️ 第五關　校園踏查：拍下危險角落、完成危機分析<br>
+          🎨 第六關　上傳 Canva 逃生秘笈，發表心得
+        </div>
+      </div>
+      <div class="card stack">
+        <div class="section-title">🪪 學習護照登入</div>
+        <div>
+          <label class="label" for="loginAccount">PTC 學校帳號</label>
+          <input class="input" id="loginAccount" placeholder="ptc12345" autocomplete="username" autocapitalize="off">
+          <div class="small muted mt-1">請輸入 ptc 開頭的學校帳號（不用打 @ 後面）</div>
+        </div>
+        <div>
+          <label class="label" for="loginName">姓名</label>
+          <input class="input" id="loginName" placeholder="王小明" maxlength="20" autocomplete="name">
+        </div>
+        <div class="field-err hidden" id="loginErr"></div>
+        <button class="btn btn-primary btn-block" id="loginBtn" onclick="doLogin()">🛡️ 加入特攻隊，開始闖關</button>
+        <div id="loginSkel" class="hidden"><div class="skel skel-lg"></div><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 闖關 ============ -->
+  <section id="viewQuest" class="hidden">
+    <div class="card card-tight" style="margin-bottom:14px">
+      <div class="row between">
+        <div class="row" style="min-width:0">
+          <span style="font-size:26px">🧅</span>
+          <div style="min-width:0">
+            <div style="font-weight:700" id="passportName"></div>
+            <div class="small muted" id="passportInfo"></div>
+          </div>
+        </div>
+        <div class="row-wrap" style="justify-content:flex-end"><span class="tag" id="saveStatus">☁️ 自動存檔</span><span class="tag tag-gold" id="xpTag">0 XP</span></div>
+      </div>
+      <div class="xp-bar mt-2"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    </div>
+
+    <nav class="stepper only-desktop" id="stepper"></nav>
+
+    <!-- 第一關 -->
+    <div class="stage hidden" id="stage-1">
+      <div class="card stack">
+        <div class="row-wrap"><span class="tag tag-blue">第一關</span><span class="tag">+100 XP</span></div>
+        <div class="card-title">📚 因材網防災特訓</div>
+        <p class="card-sub">到因材網完成老師指派的知識節點 <b>DP-3-1-B02「防災地圖疏散與收容」</b>：看完影片、做完練習題，再把完成畫面截圖上傳。</p>
+        <details class="acc" open>
+          <summary>怎麼做？</summary>
+          <div class="acc-body stack small">
+            <div>① 按下方按鈕開啟<b>因材網</b>，用學校帳號登入<br>
+              ② 打開老師指派的任務，找到「<b>DP-3-1-B02 防災地圖疏散與收容</b>」<br>
+              ③ 看完<b>影片</b>，再做<b>練習題</b>（答錯可以重做，做到全對最棒！）<br>
+              ④ 把顯示「已完成」的畫面截圖，回到這裡上傳</div>
+            <div class="row-wrap">
+              <a class="btn btn-dark btn-sm" href="https://adl.edu.tw/" target="_blank" rel="noopener">🏫 開啟因材網</a>
+              <a class="btn btn-ghost btn-sm" href="https://adl.edu.tw/HomePage/login/" target="_blank" rel="noopener">🔑 因材網登入頁</a>
+            </div>
+            <div class="example-box">📸 <b>截圖小撇步</b>：Windows 按 <b>Win + Shift + S</b>；Chromebook 按 <b>Ctrl + Shift + 視窗切換鍵</b>；iPad 同時按 <b>電源鍵 + 音量上鍵</b>。</div>
+          </div>
+        </details>
+        <div class="section-title">✅ 特訓檢核</div>
+        <div class="stack">
+          <label class="check"><input type="checkbox" class="chk chk-1"> <span>我看完了 DP-3-1-B02 的影片</span></label>
+          <label class="check"><input type="checkbox" class="chk chk-1"> <span>我做完了練習題</span></label>
+        </div>
+        <div class="upload-box stack">
+          <div class="section-title" style="font-size:15px">📷 上傳因材網完成截圖</div>
+          <div class="thumb-grid" id="kpPreview"></div>
+          <div class="row-wrap">
+            <button class="btn btn-dark btn-sm" onclick="pickImage('kp')">📤 選擇截圖上傳</button>
+            <span class="small muted" id="kpStatus"></span>
+          </div>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-primary" onclick="finishStage1()">完成，前往第二關 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第二關 -->
+    <div class="stage hidden" id="stage-2">
+      <div class="card stack">
+        <div class="row-wrap"><span class="tag tag-blue">第二關</span><span class="tag">+100 XP</span></div>
+        <div class="card-title">🐱 消防署防震闖關</div>
+        <p class="card-sub">跟著內政部消防署的麻吉貓學防震！先看互動影片「遇到地震怎麼辦」，再挑戰「居家防震小答人」6 題，拿到獎狀後截圖上傳。</p>
+        <div class="grid-2">
+          <div class="card card-tight stack">
+            <div style="font-weight:700">🎬 任務 A：遇到地震怎麼辦</div>
+            <div class="small muted">輸入名字後按播放，跟著影片學「趴下、掩護、穩住」。</div>
+            <a class="btn btn-dark btn-sm" href="https://www.tfdp.com.tw/earthquake_video/index.html" target="_blank" rel="noopener">▶️ 開啟互動影片</a>
+          </div>
+          <div class="card card-tight stack">
+            <div style="font-weight:700">🏅 任務 B：居家防震小答人</div>
+            <div class="small muted">6 題選擇題，答完會出現獎狀，可以按「下載」或直接截圖。</div>
+            <a class="btn btn-primary btn-sm" href="https://www.tfdp.com.tw/earthquake_answer/" target="_blank" rel="noopener">🎯 開始挑戰</a>
+          </div>
+        </div>
+        <div class="stack">
+          <label class="check"><input type="checkbox" class="chk chk-2"> <span>我看完了「遇到地震怎麼辦」互動影片</span></label>
+          <label class="check"><input type="checkbox" class="chk chk-2"> <span>我完成了「居家防震小答人」，拿到獎狀</span></label>
+        </div>
+        <div class="upload-box stack">
+          <div class="section-title" style="font-size:15px">🏅 上傳「居家防震小答人」獎狀</div>
+          <div class="thumb-grid" id="certPreview"></div>
+          <div class="row-wrap">
+            <button class="btn btn-dark btn-sm" onclick="pickImage('cert')">📤 選擇獎狀圖片上傳</button>
+            <span class="small muted" id="certStatus"></span>
+          </div>
+        </div>
+        <div>
+          <label class="label" for="learnNote">我在消防署闖關學到的一件事（至少 <span class="minText">10</span> 字）</label>
+          <textarea class="textarea" data-voice="1" id="learnNote" style="min-height:90px" placeholder="我學到地震時要……，因為……" oninput="updateCounter('learnNote','learnNoteCounter',10)"></textarea>
+          <div class="counter" id="learnNoteCounter"></div>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-ghost" onclick="saveDraft()">💾 暫存</button>
+          <button class="btn btn-primary" onclick="finishStage2()">完成，前往第三關 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第三關 -->
+    <div class="stage hidden" id="stage-3">
+      <div class="card stack">
+        <div class="row-wrap"><span class="tag tag-blue">第三關</span><span class="tag">+100 XP</span></div>
+        <div class="card-title">🤖 問 e度防震教官</div>
+        <p class="card-sub">到因材網找老師準備的專屬 e度，問它「在學校不同地方遇到地震該怎麼辦」。最後還要當<b>小偵探</b>：e度說的對不對？跟消防署、因材網的說法一樣嗎？</p>
+
+        <details class="acc ok" open>
+          <summary>步驟 1：到因材網召喚 e度防震教官 ⭐ 推薦</summary>
+          <div class="acc-body stack">
+            <div class="example-box">
+              <div class="small muted">老師幫你準備的專屬 e度</div>
+              <div style="font-weight:700;font-size:17px">🧅 <span class="eduName">防震特攻隊教官 洋蔥寶寶（車城國小）</span></div>
+            </div>
+            <div class="small">
+              ① 按下方按鈕開啟<b>因材網</b>，用學校帳號登入<br>
+              ② 找到「<b>e度</b>」學習夥伴，選擇老師指派的專屬 e度「<b class="eduName">防震特攻隊教官 洋蔥寶寶（車城國小）</b>」<br>
+              ③ 點下面的問題複製，貼給 e度；也可以把＿＿換成你想問的地方
+            </div>
+            <div class="row-wrap">
+              <a class="btn btn-dark btn-sm" href="https://adl.edu.tw/" target="_blank" rel="noopener">🏫 開啟因材網</a>
+            </div>
+            <div class="section-title" style="font-size:15px">❓ 特攻隊提問卡（點一下就複製）</div>
+            <div class="chips" id="chipsEdu"></div>
+          </div>
+        </details>
+
+        <details class="acc">
+          <summary>💬 破解迷思卡：問問 e度這些說法對不對</summary>
+          <div class="acc-body"><div class="chips" id="chipsMyth"></div></div>
+        </details>
+
+        <details class="acc">
+          <summary>（備案）因材網進不去？改用 Gemini 當防震教官</summary>
+          <div class="acc-body stack">
+            <div class="prompt-box" id="geminiPrompt"></div>
+            <div class="row-wrap">
+              <button class="btn btn-ghost btn-sm" onclick="copyText('geminiPrompt')">📋 複製提示詞</button>
+              <a class="btn btn-dark btn-sm" href="https://gemini.google.com/app" target="_blank" rel="noopener">🚀 開啟 Gemini</a>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc" open>
+          <summary>步驟 2：記錄你最棒的一個提問（參加「E度最佳提問獎」）</summary>
+          <div class="acc-body stack">
+            <div>
+              <label class="label" for="eduQuestion">我問 e度的問題（至少 8 字）</label>
+              <input class="input" data-voice="1" id="eduQuestion" maxlength="120" placeholder="如果我在圖書室遇到地震，要躲在哪裡？">
+            </div>
+            <div>
+              <label class="label" for="eduAnswer">e度怎麼回答？用自己的話寫下來（至少 20 字）</label>
+              <textarea class="textarea" data-voice="1" id="eduAnswer" style="min-height:100px" placeholder="e度說要……，因為……" oninput="updateCounter('eduAnswer','eduAnswerCounter',20)"></textarea>
+              <div class="counter" id="eduAnswerCounter"></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc" open>
+          <summary>步驟 3：小偵探查證——AI 說的一定對嗎？</summary>
+          <div class="acc-body stack">
+            <div class="small">把 e度的回答，跟第一關因材網影片、第二關消防署的說法比一比：</div>
+            <div id="verifyBox">
+              <label class="opt"><input type="radio" name="eduVerify" value="一樣，e度說的是對的"> ✅ 一樣，e度說的是對的</label>
+              <label class="opt"><input type="radio" name="eduVerify" value="有地方不一樣"> ⚠️ 有地方不一樣</label>
+              <label class="opt"><input type="radio" name="eduVerify" value="我不確定，要再查"> 🔍 我不確定，要再查</label>
+            </div>
+            <div>
+              <label class="label" for="eduVerifyWhy">我用什麼資料比對？發現了什麼？（至少 8 字）</label>
+              <textarea class="textarea" data-voice="1" id="eduVerifyWhy" style="min-height:80px" placeholder="我比對了消防署的影片，它也說……" oninput="updateCounter('eduVerifyWhy','eduVerifyCounter',8)"></textarea>
+              <div class="counter" id="eduVerifyCounter"></div>
+            </div>
+          </div>
+        </details>
+        <div class="row-wrap">
+          <button class="btn btn-ghost" onclick="saveDraft()">💾 暫存</button>
+          <button class="btn btn-primary" onclick="finishStage3()">完成，前往第四關：學習單 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第四關：學習單 -->
+    <div class="stage hidden" id="stage-4">
+      <div class="card stack">
+        <div class="row-wrap"><span class="tag tag-blue">第四關</span><span class="tag">+100 XP</span><span class="tag tag-green" id="wsSaveTag">☁️ 自動存檔中</span></div>
+        <div class="card-title">📝 逃出吧！地震小尖兵 學習單</div>
+        <p class="card-sub">上網找資料、問 e度教官，再用<b>自己的話</b>回答。每打一個字都會<b>自動存檔</b>，下次登入會從還沒寫完的地方繼續。不想打字？按 <b>🎤</b> 用說的！</p>
+        <div>
+          <div class="row between small"><span>完成進度</span><span id="wsProgressText">0 / 0</span></div>
+          <div class="xp-bar mt-1"><div class="xp-fill" id="wsProgressFill" style="width:0%"></div></div>
+        </div>
+        <div id="wsBox"></div>
+        <div class="row-wrap">
+          <button class="btn btn-ghost" onclick="saveDraft()">💾 立即存檔</button>
+          <button class="btn btn-ghost" onclick="jumpToFirstUnanswered(true)">🔎 跳到還沒寫的題目</button>
+          <button class="btn btn-primary" onclick="finishStage4()">學習單完成，前往第五關 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第五關：校園踏查 -->
+    <div class="stage hidden" id="stage-5">
+      <div class="card stack">
+        <div class="row-wrap"><span class="tag tag-blue">第五關</span><span class="tag">+100 XP</span></div>
+        <div class="card-title">🗺️ 校園踏查：場域危機分析</div>
+        <p class="card-sub">帶著平板到你們小組負責的地方，找出地震時可能有危險的角落，拍照上傳，再完成「場域危機分析表」。</p>
+
+        <div class="section-title">① 選擇校區</div>
+        <div class="grid-3" id="campusBox"></div>
+
+        <div class="section-title mt-2">② 我們負責的場域</div>
+        <div class="chips" id="zoneBox"></div>
+        <input class="input hidden" id="zoneOther" maxlength="20" placeholder="請寫出場域名稱，例如：穿堂">
+
+        <div class="upload-box stack mt-2">
+          <div class="section-title" style="font-size:15px">③ 拍下危險角落（1～<span id="maxPhotos">3</span> 張）</div>
+          <div class="small muted">例如：會倒的櫃子、玻璃窗、吊掛物、堆高的雜物。</div>
+          <div class="thumb-grid" id="patrolPreview"></div>
+          <div class="row-wrap">
+            <button class="btn btn-dark btn-sm" id="patrolBtn" onclick="pickImage('patrol')">📷 拍照／選照片上傳</button>
+            <span class="small muted" id="patrolStatus"></span>
+          </div>
+        </div>
+
+        <div class="section-title mt-2">④ 場域危機分析表</div>
+        <div class="scene small" id="assemblyTip"></div>
+        <div>
+          <label class="label" for="hazard">這裡有哪些東西，地震時可能掉落、倒下或破裂？（至少 10 字）</label>
+          <textarea class="textarea" data-voice="1" id="hazard" style="min-height:90px" placeholder="窗戶玻璃可能破掉，後面的置物櫃可能倒下……" oninput="updateCounter('hazard','hazardCounter',10)"></textarea>
+          <div class="counter" id="hazardCounter"></div>
+        </div>
+        <div>
+          <label class="label" for="hidePlace">地震搖晃時，在這裡要怎麼躲？躲在哪裡？（至少 8 字）</label>
+          <textarea class="textarea" data-voice="1" id="hidePlace" style="min-height:90px" placeholder="馬上躲到課桌下，抓住桌腳，遠離窗戶……" oninput="updateCounter('hidePlace','hideCounter',8)"></textarea>
+          <div class="counter" id="hideCounter"></div>
+        </div>
+        <div>
+          <label class="label" for="route">搖晃停止後，要走哪條路到哪個集合點？路上要注意什麼？（至少 10 字）</label>
+          <textarea class="textarea" data-voice="1" id="route" style="min-height:90px" placeholder="聽老師指示，從前門出去，沿著走廊走到操場……" oninput="updateCounter('route','routeCounter',10)"></textarea>
+          <div class="counter" id="routeCounter"></div>
+        </div>
+        <div class="row-wrap">
+          <button class="btn btn-ghost" onclick="saveDraft()">💾 暫存</button>
+          <button class="btn btn-primary" onclick="finishStage5()">完成，前往第六關 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第六關 -->
+    <div class="stage hidden" id="stage-6">
+      <div class="card stack">
+        <div class="row-wrap"><span class="tag tag-blue">第六關</span><span class="tag">+100 XP</span></div>
+        <div class="card-title">🎨 逃生秘笈發表會</div>
+        <p class="card-sub">用 Canva 和組員共編「校園逃生秘笈」，做好後上傳到<b>學生作品畫廊</b>，最後寫下心得就完成闖關！</p>
+        <details class="acc" open>
+          <summary>怎麼上傳到作品畫廊？</summary>
+          <div class="acc-body small stack">
+            <div>① 在 Canva 按「<b>分享</b>」→「<b>下載</b>」，檔案類型選 <b>PNG</b><br>
+              ② 開啟「學生作品畫廊」，照網站說明上傳你們的逃生秘笈<br>
+              ③ 回到這裡填寫作品名稱、打勾，再寫心得</div>
+            <a class="btn btn-dark btn-sm galleryLink" href="#" target="_blank" rel="noopener" style="align-self:flex-start">🖼️ 開啟學生作品畫廊 ↗</a>
+          </div>
+        </details>
+        <div>
+          <label class="label" for="canvaTitle">我們的逃生秘笈作品名稱</label>
+          <input class="input" data-voice="1" id="canvaTitle" maxlength="40" placeholder="404 第二組｜圖書室防震逃生秘笈">
+        </div>
+        <label class="check"><input type="checkbox" class="chk chk-6" id="canvaDone"> <span>我們已經把逃生秘笈上傳到學生作品畫廊了</span></label>
+        <div class="section-title mt-2">✍️ 特攻隊心得（每題至少 <span class="minReflect">30</span> 字）</div>
+        <div class="stack" id="reflectPreview"></div>
+        <button class="btn btn-primary btn-block" onclick="openSheet()">✍️ 開始寫心得</button>
+      </div>
+    </div>
+
+    <!-- 完成 -->
+    <div class="stage hidden" id="stage-7">
+      <div class="card stack center">
+        <div class="badge-big">🛡️</div>
+        <div class="card-title">闖關完成！你是「校園防震特攻隊員」</div>
+        <p class="card-sub" id="doneSummary"></p>
+        <div class="row-wrap" style="justify-content:center">
+          <a class="btn btn-dark galleryLink" href="#" target="_blank" rel="noopener">🖼️ 到作品畫廊幫同學按讚</a>
+          <button class="btn btn-ghost" onclick="openSheet()">✏️ 修改心得</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 教師主控台 ============ -->
+  <section id="viewTeacher" class="hidden">
+    <div class="row between" style="margin-bottom:14px">
+      <div class="card-title">👩‍🏫 教師主控台</div>
+      <button class="btn btn-ghost btn-sm" onclick="exitTeacher()">← 返回學生端</button>
+    </div>
+    <div class="grid-4" id="statsBox"></div>
+    <div class="card card-tight mt-2">
+      <div class="row-wrap between">
+        <div class="seg" id="viewSeg">
+          <button data-mode="table" class="on" onclick="setTeacherView('table')">📋 表格</button>
+          <button data-mode="list" onclick="setTeacherView('list')">📝 清單</button>
+          <button data-mode="card" onclick="setTeacherView('card')">🖼️ 圖卡</button>
+        </div>
+        <div class="row-wrap">
+          <select class="select" id="dateFilter" style="width:auto;min-height:40px" onchange="renderStudents()"></select>
+          <select class="select" id="campusFilter" style="width:auto;min-height:40px" onchange="renderStudents()"></select>
+          <select class="select hidden" id="focusField" style="width:auto;min-height:40px" onchange="renderStudents()"></select>
+          <button class="btn btn-ghost btn-sm" onclick="loadStudents()">🔄 重新整理</button>
+        </div>
+      </div>
+    </div>
+    <div class="mt-2" id="teacherBox"></div>
+  </section>
+
+</div>
+</main>
+
+<footer class="footer">
+  <div class="wrap row-wrap between">
+    <span>車城國小資訊老師徐吉德整理製作@2026 ｜ <span id="footerVersion"></span></span>
+    <button class="link-btn" onclick="openTeacherLogin()">教師後台</button>
+  </div>
+</footer>
+
+<!-- Drawer（Hamburger） -->
+<div class="drawer-overlay hidden" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="關卡選單">
+  <div class="row between" style="margin-bottom:10px">
+    <b>🗺️ 闖關地圖</b>
+    <button class="close-x" onclick="closeDrawer()" aria-label="關閉">✕</button>
+  </div>
+  <div id="drawerList"></div>
+  <div class="field-block">
+    <button class="drawer-item" onclick="closeDrawer();logout()">🚪 登出</button>
+  </div>
+</aside>
+
+<!-- Bottom Sheet（心得） -->
+<div class="sheet-overlay hidden" id="sheetOverlay" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="撰寫特攻隊心得">
+  <div class="sheet-grip"></div>
+  <div class="row between">
+    <div class="section-title">✍️ 特攻隊心得</div>
+    <button class="close-x" onclick="closeSheet()" aria-label="關閉">✕</button>
+  </div>
+  <div class="stack mt-2" id="reflectForm"></div>
+  <div class="row-wrap mt-3">
+    <button class="btn btn-ghost" onclick="saveDraft()">💾 暫存</button>
+    <button class="btn btn-primary" style="flex:1" id="reflectSubmitBtn" onclick="submitReflections()">🛡️ 送出心得，完成闖關</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="overlay hidden" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle"></div>
+      <button class="close-x" onclick="closeModal()" aria-label="關閉">✕</button>
+    </div>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" class="hidden">
+<div class="kebab-menu hidden" id="kebabMenu"></div>
+<div class="toast-box" id="toastBox"></div>
+<script>
+/* ===================== 設定 ===================== */
+// ⚠️ 部署 GAS 後，把 Web App 網址貼在這裡（https://script.google.com/macros/s/……/exec）
+const DEFAULT_GAS_URL = '';
+const APP_VERSION = 'v1.0';
+const CHANGELOG = [
+  { version: 'v1.0', date: '2026-11-30', desc: '初版：六關闖關（因材網 DP-3-1-B02 特訓＋截圖 → 消防署互動影片與居家防震小答人獎狀上傳 → 因材網專屬 e度防震教官提問與 AI 查證 → 「逃出吧！地震小尖兵」學習單（語音輸入、自動存檔、從未完成處繼續）→ 三校區校園踏查與場域危機分析（照片上傳雲端硬碟）→ Canva 逃生秘笈上傳作品畫廊與心得），PTC 帳號登入，教師主控台表格／清單／圖卡三檢視、校區篩選與截圖預覽。' }
+];
+const TOTAL_STEPS = 6;
+const XP_PER_STEP = 100;
+const STAGES = [
+  { n: 1, icon: '📚', title: '因材網特訓' },
+  { n: 2, icon: '🐱', title: '消防署闖關' },
+  { n: 3, icon: '🤖', title: '問 e度教官' },
+  { n: 4, icon: '📝', title: '小尖兵學習單' },
+  { n: 5, icon: '🗺️', title: '校園踏查' },
+  { n: 6, icon: '🎨', title: '逃生秘笈' }
+];
+const CAMPUSES = [
+  { key: '本校', img: 'assets/plan_main.png', tip: '🏫 車城國小本校：第一集合點是<b>操場（田徑場）</b>。最終避難集合點請以老師公告為準。' },
+  { key: '溫泉分校', img: 'assets/plan_wenquan.png', tip: '♨️ 溫泉分校：第一集合點是<b>操場</b>。出入口與最終集合點請問老師。' },
+  { key: '射寮分校', img: 'assets/plan_sheliao.png', tip: '🌊 射寮分校：第一集合點是<b>操場</b>。出入口與最終集合點請問老師。' }
+];
+const ZONES = ['教室', '走廊／樓梯', '操場', '圖書室', '活動中心', '廁所', '自然教室', '電腦教室', '遊戲器材區', '其他'];
+const MAX_PHOTOS = 3;
+const REFLECT_QS = [
+  { key: 'reflect1', q: 'e度教官哪一個回答對我最有幫助？我怎麼確認它說的是對的？', ph: 'e度告訴我……，我用……比對，發現……' },
+  { key: 'reflect2', q: '我們的逃生秘笈用了哪些設計（圖示、顏色、箭頭……），讓大家緊急時一看就懂？', ph: '我們用了……，因為……' },
+  { key: 'reflect3', q: '這次和組員一起合作，哪裡做得好？下次哪裡可以做得更好？', ph: '我們做得好的是……，下次可以……' }
+];
+const PROMPT_CHIPS_EDU = [
+  '教官！如果我在教室上課時遇到地震，我要怎麼保護自己？為什麼？',
+  '教官！如果我在＿＿（圖書室／走廊／廁所／活動中心）遇到地震，要躲在哪裡？要遠離什麼？',
+  '教官！下課在操場或遊戲器材上遇到地震，我該怎麼做？',
+  '教官！地震停了以後，我要怎麼走到集合點？路上要注意什麼？',
+  '教官！地震的「規模」和「震度」有什麼不一樣？'
+];
+const PROMPT_CHIPS_MYTH = [
+  '我聽說地震一搖就要馬上往外跑，這樣對嗎？',
+  '我聽說地震時躲在屋簷下、騎樓下最安全，對嗎？',
+  '有人說要躲在大櫃子旁邊的「生命三角」，這樣對嗎？',
+  '地震時可以搭電梯快點下樓嗎？',
+  '地震時要先回教室拿書包嗎？'
+];
+
+const ANSWER_FIELDS = [
+  { key: 'kpShot', label: '因材網完成截圖', icon: '📚', img: true },
+  { key: 'certShot', label: '居家防震小答人獎狀', icon: '🏅', img: true },
+  { key: 'learnNote', label: '消防署闖關學到的事', icon: '🐱' },
+  { key: 'eduQuestion', label: '我問 e度的問題', icon: '❓' },
+  { key: 'eduAnswer', label: 'e度的回答（自己的話）', icon: '🤖' },
+  { key: 'eduVerify', label: 'AI 查證結果', icon: '🔍' },
+  { key: 'eduVerifyWhy', label: '查證依據', icon: '🧐' },
+  { key: 'worksheet', label: '地震小尖兵學習單', icon: '📝', ws: true },
+  { key: 'place', label: '踏查校區／場域', icon: '🏫', place: true },
+  { key: 'patrolPhotos', label: '踏查照片', icon: '📷', imgs: true },
+  { key: 'hazard', label: '可能的危險', icon: '⚠️' },
+  { key: 'hidePlace', label: '躲避方式', icon: '🙇' },
+  { key: 'route', label: '疏散路線', icon: '🚶' },
+  { key: 'canvaTitle', label: '逃生秘笈作品名稱', icon: '🎨' },
+  { key: 'reflect1', label: '心得一：AI 查證', icon: '💭' },
+  { key: 'reflect2', label: '心得二：設計決策', icon: '🖌️' },
+  { key: 'reflect3', label: '心得三：團隊合作', icon: '🤝' }
+];
+
+let config = { minReflectChars: 30, galleryUrl: 'https://st887105.github.io/20261129/', eduName: '防震特攻隊教官 洋蔥寶寶（車城國小）' };
+let currentStudent = null;
+let viewStep = 1;
+let teacherPwd = '';
+let allStudents = [];
+let teacherViewMode = 'table';
+const localPreviews = {};
+
+/* ===================== 工具 ===================== */
+const $ = id => document.getElementById(id);
+
+function escapeHtml(v) {
+  return (v === null || v === undefined ? '' : String(v))
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function safeUrl(u) {
+  const s = (u || '').toString().trim();
+  return /^https?:\/\//i.test(s) ? s : '';
+}
+function safeId(id) { return /^[A-Za-z0-9_-]{10,}$/.test(id || '') ? id : ''; }
+function countChars(s) { return (s || '').replace(/\s/g, '').length; }
+function xpForStep(step) { return Math.min(step - 1, TOTAL_STEPS) * XP_PER_STEP; }
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function parseArr(v) { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.filter(safeId) : []; } catch (e) { return []; } }
+
+function showToast(msg, type) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type || '');
+  t.textContent = msg;
+  $('toastBox').appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+function showConnectionError() { $('errBanner').classList.remove('hidden'); }
+function hideConnectionError() { $('errBanner').classList.add('hidden'); }
+
+/* ===================== 智慧路由 ===================== */
+function gasReady() { return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(DEFAULT_GAS_URL); }
+
+function callGAS_JSONP(params, callback) {
+  if (!gasReady()) { callback(new Error('尚未設定 GAS 網址')); return; }
+  const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+  const script = document.createElement('script');
+  let done = false;
+  const cleanup = () => { delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); };
+  const timer = setTimeout(() => { if (!done) { done = true; cleanup(); callback(new Error('連線逾時')); } }, 20000);
+  window[cbName] = function (data) {
+    if (done) return; done = true; clearTimeout(timer); cleanup(); hideConnectionError(); callback(null, data);
+  };
+  script.onerror = function () {
+    if (done) return; done = true; clearTimeout(timer); cleanup(); callback(new Error('JSONP 連線失敗'));
+  };
+  const qs = Object.entries(Object.assign({}, params, { callback: cbName }))
+    .map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+  script.src = DEFAULT_GAS_URL + '?' + qs;
+  document.head.appendChild(script);
+}
+
+async function callGAS_POST(data) {
+  if (!gasReady()) throw new Error('尚未設定 GAS 網址');
+  try {
+    const res = await fetch(DEFAULT_GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(data),
+      redirect: 'follow'
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    hideConnectionError();
+    return json;
+  } catch (err) {
+    showConnectionError();
+    throw new Error('POST 連線失敗，請確認網路或稍後再試');
+  }
+}
+
+/* ===================== Modal / Sheet / Drawer ===================== */
+function openModal(opts) {
+  $('modalTitle').textContent = opts.title || '';
+  $('modalBody').innerHTML = opts.html || '';
+  $('modalBox').classList.toggle('modal-wide', !!opts.wide);
+  const act = $('modalActions');
+  act.innerHTML = '';
+  (opts.actions || [{ label: '關閉', cls: 'btn-ghost' }]).forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'btn ' + (a.cls || 'btn-ghost');
+    b.textContent = a.label;
+    b.onclick = () => { if (a.onClick) a.onClick(); if (!a.keepOpen) closeModal(); };
+    act.appendChild(b);
+  });
+  $('modal').classList.remove('hidden');
+}
+function closeModal() { $('modal').classList.add('hidden'); }
+
+function openSheet() {
+  renderReflectForm();
+  $('sheetOverlay').classList.remove('hidden');
+  requestAnimationFrame(() => $('sheet').classList.add('open'));
+}
+function closeSheet() {
+  $('sheet').classList.remove('open');
+  $('sheetOverlay').classList.add('hidden');
+  renderReflectPreview();
+}
+function openDrawer() { renderDrawer(); $('drawerOverlay').classList.remove('hidden'); $('drawer').classList.add('open'); }
+function closeDrawer() { $('drawer').classList.remove('open'); $('drawerOverlay').classList.add('hidden'); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeSheet(); closeDrawer(); closeKebab(); }
+});
+
+/* ===================== 版本 / 環境 ===================== */
+function renderVersion() {
+  $('versionBadge').textContent = APP_VERSION;
+  $('footerVersion').textContent = APP_VERSION;
+  const onPages = /github\.io$/.test(location.hostname);
+  const b = $('envBanner');
+  if (!gasReady()) {
+    b.className = 'env-banner dev';
+    b.textContent = '🛠️ 尚未設定 GAS 網址：請在 index.html 的 DEFAULT_GAS_URL 貼上 Web App 部署網址（' + APP_VERSION + '）';
+  } else if (onPages) {
+    b.className = 'env-banner';
+    b.textContent = '✅ 目前運行於 GitHub Pages 正式環境（' + APP_VERSION + '）';
+  } else {
+    b.className = 'env-banner dev';
+    b.textContent = '🧪 目前為本機／預覽環境（' + APP_VERSION + '）';
+  }
+}
+function openChangelog() {
+  const html = CHANGELOG.map((c, i) =>
+    '<div class="field-block"><div class="row-wrap"><b>' + escapeHtml(c.version) + '</b><span class="small muted">' + escapeHtml(c.date) + '</span>' +
+    (i === 0 ? '<span class="tag tag-red">最新</span>' : '') + '</div><div class="small mt-1">' + escapeHtml(c.desc) + '</div></div>'
+  ).join('');
+  openModal({ title: '📜 更新紀錄', html: html });
+}
+
+/* ===================== 啟動 ===================== */
+function loadConfig() {
+  callGAS_JSONP({ action: 'getConfig' }, (err, res) => {
+    if (err || !res || !res.ok) { if (gasReady()) showConnectionError(); applyConfig(); return; }
+    Object.assign(config, res.config || {});
+    applyConfig();
+  });
+}
+function applyConfig() {
+  config.minReflectChars = Number(config.minReflectChars) || 30;
+  document.querySelectorAll('.minReflect').forEach(el => el.textContent = config.minReflectChars);
+  document.querySelectorAll('.eduName').forEach(el => el.textContent = config.eduName);
+  document.querySelectorAll('.galleryLink').forEach(a => a.href = safeUrl(config.galleryUrl) || '#');
+  renderGeminiPrompt();
+}
+
+/* ===================== 登入 ===================== */
+function doLogin() {
+  const account = $('loginAccount').value.trim().toLowerCase().replace(/@.*$/, '');
+  const name = $('loginName').value.trim();
+  const err = $('loginErr');
+  err.classList.add('hidden');
+  if (!/^ptc[a-z0-9]+$/.test(account)) { err.textContent = '帳號必須是 ptc 開頭的學校帳號，例如 ptc12345'; err.classList.remove('hidden'); return; }
+  if (!name) { err.textContent = '請輸入姓名'; err.classList.remove('hidden'); return; }
+  $('loginBtn').disabled = true;
+  $('loginSkel').classList.remove('hidden');
+  callGAS_JSONP({ action: 'login', account: account, name: name }, (e, res) => {
+    $('loginBtn').disabled = false;
+    $('loginSkel').classList.add('hidden');
+    if (e) { showConnectionError(); err.textContent = '⚠️ 系統暫時無法連線，請確認網路後重新整理頁面。'; err.classList.remove('hidden'); return; }
+    if (!res.ok) { err.textContent = res.error || '登入失敗'; err.classList.remove('hidden'); return; }
+    lsSet('eq_last_account', account);
+    enterQuest(res.student);
+    showToast('歡迎特攻隊員 ' + res.student.name + '！', 'success');
+  });
+}
+
+const TEXT_FIELDS = ['learnNote', 'eduQuestion', 'eduAnswer', 'eduVerifyWhy', 'hazard', 'hidePlace', 'route', 'canvaTitle'];
+
+function logout() {
+  currentStudent = null;
+  $('viewQuest').classList.add('hidden');
+  $('viewLogin').classList.remove('hidden');
+  $('hamburgerBtn').classList.add('hidden');
+  $('userChip').classList.add('hidden');
+  TEXT_FIELDS.forEach(k => $(k).value = '');
+  $('zoneOther').value = '';
+  document.querySelectorAll('.chk').forEach(c => c.checked = false);
+  document.querySelectorAll('input[name="eduVerify"]').forEach(r => r.checked = false);
+  $('reflectForm').innerHTML = '';
+  wsAnswers = {}; wsRendered = false; $('wsBox').innerHTML = '';
+  stopVoice();
+  window.scrollTo(0, 0);
+}
+
+function enterQuest(student) {
+  currentStudent = student;
+  fillFieldsFromStudent();
+  $('viewLogin').classList.add('hidden');
+  $('viewTeacher').classList.add('hidden');
+  $('viewQuest').classList.remove('hidden');
+  $('hamburgerBtn').classList.remove('hidden');
+  $('userChip').classList.remove('hidden');
+  goStage(Math.min(student.step, TOTAL_STEPS + 1));
+}
+
+function fillFieldsFromStudent() {
+  const s = currentStudent;
+  TEXT_FIELDS.forEach(k => $(k).value = s[k] || '');
+  document.querySelectorAll('input[name="eduVerify"]').forEach(r => r.checked = (r.value === s.eduVerify));
+  [1, 2].forEach(n => { if (s.step > n) document.querySelectorAll('.chk-' + n).forEach(c => c.checked = true); });
+  $('canvaDone').checked = s.canvaDone === '1' || s.canvaDone === true;
+  const z = s.zone || '';
+  if (z && ZONES.indexOf(z) < 0) { $('zoneOther').value = z; currentZone = '其他'; } else currentZone = z;
+  currentCampus = s.campus || '';
+  wsAnswers = parseWs(s.worksheet);
+  mergeLocalDraft();
+  wsRendered = false;
+  [['learnNote', 'learnNoteCounter', 10], ['eduAnswer', 'eduAnswerCounter', 20], ['eduVerifyWhy', 'eduVerifyCounter', 8], ['hazard', 'hazardCounter', 10], ['hidePlace', 'hideCounter', 8], ['route', 'routeCounter', 10]]
+    .forEach(a => updateCounter(a[0], a[1], a[2]));
+  renderShots();
+}
+
+function zoneValue() { return currentZone === '其他' ? $('zoneOther').value.trim() : currentZone; }
+function verifyValue() { const r = document.querySelector('input[name="eduVerify"]:checked'); return r ? r.value : ''; }
+
+function collectCurrentFields() {
+  const f = {};
+  TEXT_FIELDS.forEach(k => f[k] = $(k).value);
+  f.eduVerify = verifyValue();
+  f.campus = currentCampus;
+  f.zone = zoneValue();
+  f.canvaDone = $('canvaDone').checked ? '1' : '';
+  REFLECT_QS.forEach(r => {
+    const el = $('in_' + r.key);
+    f[r.key] = el ? el.value : (currentStudent[r.key] || '');
+  });
+  f.worksheet = JSON.stringify(Object.assign({}, wsAnswers, { _complete: wsComplete(), _updated: Date.now() }));
+  return f;
+}
+
+function renderPassport() {
+  const s = currentStudent;
+  const pct = Math.min(100, Math.round((s.xp || 0) / (TOTAL_STEPS * XP_PER_STEP) * 100));
+  $('passportName').textContent = '🪪 ' + s.name + ' 的學習護照';
+  $('passportInfo').textContent = s.account + '｜' + (s.completed ? '已完成全部關卡 🎉' : '目前在第 ' + Math.min(s.step, TOTAL_STEPS) + ' 關');
+  $('xpTag').textContent = '⭐ ' + (s.xp || 0) + ' XP';
+  $('xpFill').style.width = pct + '%';
+  $('userChip').textContent = '🧅 ' + s.name + '｜' + (s.xp || 0) + ' XP';
+}
+
+function stageState(n) {
+  if (n === viewStep) return 'active';
+  if (n < currentStudent.step) return 'done';
+  if (n === currentStudent.step) return '';
+  return 'locked';
+}
+function renderStepper() {
+  $('stepper').innerHTML = STAGES.map(st => {
+    const state = stageState(st.n);
+    return '<button class="step-pill ' + state + '" onclick="goStage(' + st.n + ')"' + (state === 'locked' ? ' aria-disabled="true"' : '') + '>' +
+      '<span class="num">' + (st.n < currentStudent.step ? '✅' : st.icon) + ' 第' + st.n + '關</span>' + escapeHtml(st.title) + '</button>';
+  }).join('');
+}
+function renderDrawer() {
+  if (!currentStudent) { $('drawerList').innerHTML = ''; return; }
+  let html = STAGES.map(st => {
+    const state = stageState(st.n);
+    return '<button class="drawer-item ' + state + '" onclick="closeDrawer();goStage(' + st.n + ')">' +
+      (st.n < currentStudent.step ? '✅' : (state === 'locked' ? '🔒' : st.icon)) + ' 第' + st.n + '關｜' + escapeHtml(st.title) + '</button>';
+  }).join('');
+  if (currentStudent.completed) html += '<button class="drawer-item ' + (viewStep === 7 ? 'active' : '') + '" onclick="closeDrawer();goStage(7)">🛡️ 完成畫面</button>';
+  $('drawerList').innerHTML = html;
+}
+
+function goStage(n) {
+  if (!currentStudent) return;
+  if (n > currentStudent.step) { showToast('🔒 先完成前面的關卡喔！', 'error'); return; }
+  viewStep = n;
+  document.querySelectorAll('.stage').forEach(el => el.classList.add('hidden'));
+  $('stage-' + n).classList.remove('hidden');
+  if (n === 4) { renderWorksheet(); setTimeout(() => jumpToFirstUnanswered(false), 350); }
+  if (n === 5) renderPatrol();
+  if (n === 6) renderReflectPreview();
+  if (n === 7) renderDone();
+  renderPassport();
+  renderStepper();
+  if (n !== 4) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ===================== 存檔 ===================== */
+let saving = false, saveAgain = false;
+async function saveDraft(silent) {
+  if (!currentStudent) return;
+  backupLocal();
+  if (saving) { saveAgain = true; return; }
+  saving = true;
+  setSaveStatus('⏳ 存檔中…', '');
+  try {
+    const res = await callGAS_POST({ action: 'saveProgress', account: currentStudent.account, step: currentStudent.step, xp: currentStudent.xp, fields: collectCurrentFields() });
+    if (!res.ok) { setSaveStatus('⚠️ 存檔失敗', 'tag-red'); if (!silent) showToast(res.error || '存檔失敗', 'error'); return; }
+    currentStudent = res.student;
+    setSaveStatus('☁️ 已存檔 ' + new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), 'tag-green');
+    if (!silent) showToast('💾 已存檔', 'success');
+  } catch (e) {
+    setSaveStatus('⚠️ 網路不穩，已先存在這台電腦', 'tag-red');
+    if (!silent) showToast('⚠️ 存檔失敗，內容已先暫存在這台電腦', 'error');
+  } finally {
+    saving = false;
+    if (saveAgain) { saveAgain = false; saveDraft(true); }
+  }
+}
+
+async function saveStepAndGo(nextStep) {
+  const isNew = nextStep > currentStudent.step;
+  const payload = {
+    action: 'saveProgress',
+    account: currentStudent.account,
+    step: Math.max(currentStudent.step, nextStep),
+    xp: Math.max(currentStudent.xp || 0, xpForStep(nextStep)),
+    fields: collectCurrentFields()
+  };
+  const btns = document.querySelectorAll('.stage:not(.hidden) .btn-primary, #reflectSubmitBtn');
+  btns.forEach(b => b.disabled = true);
+  try {
+    const res = await callGAS_POST(payload);
+    if (!res.ok) { showToast(res.error || '存檔失敗', 'error'); return false; }
+    currentStudent = res.student;
+    if (isNew) showToast('🎉 過關！+' + XP_PER_STEP + ' XP', 'xp');
+    goStage(Math.min(nextStep, TOTAL_STEPS + 1));
+    return true;
+  } catch (e) {
+    showToast('⚠️ 存檔失敗，請稍後再試', 'error');
+    return false;
+  } finally {
+    btns.forEach(b => b.disabled = false);
+  }
+}
+
+function updateCounter(inputId, counterId, min) {
+  const c = $(counterId);
+  if (!c || !$(inputId)) return;
+  const n = countChars($(inputId).value);
+  c.textContent = n + ' / 至少 ' + min + ' 字' + (n >= min ? ' ✅' : '');
+  c.classList.toggle('ok', n >= min);
+}
+function needChars(id, min, label) {
+  const n = countChars($(id).value);
+  if (n < min) { showToast(label + '還差 ' + (min - n) + ' 字喔！', 'error'); $(id).focus(); return false; }
+  return true;
+}
+
+function copyText(id) {
+  const text = $(id).textContent;
+  const ok = () => showToast('📋 已複製！', 'success');
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(ok).catch(() => fallbackCopy(text, ok));
+  } else fallbackCopy(text, ok);
+}
+function fallbackCopy(text, ok) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); ok(); } catch (e) { showToast('請手動選取文字複製', 'error'); }
+  ta.remove();
+}
+function renderChips(boxId, list) {
+  $(boxId).innerHTML = list.map((t, i) =>
+    '<button class="chip" onclick="copyChip(\'' + boxId + '\',' + i + ')">📋 ' + escapeHtml(t) + '</button>'
+  ).join('');
+}
+function copyChip(boxId, i) {
+  const text = ({ chipsEdu: PROMPT_CHIPS_EDU, chipsMyth: PROMPT_CHIPS_MYTH })[boxId][i];
+  const ok = () => showToast('📋 已複製，貼給 e度吧！', 'success');
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok).catch(() => fallbackCopy(text, ok));
+  else fallbackCopy(text, ok);
+}
+
+/* ===================== 圖片上傳（截圖／獎狀／踏查照片） =====================
+   前端先壓縮成最長邊 1600px 的 JPEG，再用 Raw POST 傳給 GAS 存到雲端硬碟。 */
+const UPLOAD_KINDS = {
+  kp: { field: 'kpShot', box: 'kpPreview', status: 'kpStatus', label: '因材網截圖' },
+  cert: { field: 'certShot', box: 'certPreview', status: 'certStatus', label: '獎狀' },
+  patrol: { field: 'patrolPhotos', box: 'patrolPreview', status: 'patrolStatus', label: '踏查照片', multi: true }
+};
+let pendingKind = '';
+let uploading = false;
+
+function driveThumb(id) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w800'; }
+function driveView(id) { return 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view'; }
+function imgFail(img) {
+  const a = img.parentNode;
+  img.remove();
+  if (a && !a.querySelector('.thumb-ph')) a.insertAdjacentHTML('afterbegin', '<div class="thumb-ph">✅ 已上傳<br>點這裡開啟</div>');
+}
+function thumbHtml(id, removable) {
+  const sid = safeId(id);
+  if (!sid) return '';
+  const src = localPreviews[sid] || driveThumb(sid);
+  return '<div class="thumb"><a href="' + driveView(sid) + '" target="_blank" rel="noopener" style="display:block;height:100%">' +
+    '<img src="' + escapeHtml(src) + '" alt="已上傳的圖片" loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)"></a>' +
+    (removable ? '<button class="thumb-x" aria-label="刪除這張照片" onclick="removePhoto(\'' + sid + '\')">✕</button>' : '') + '</div>';
+}
+function shotIds(kind) {
+  const k = UPLOAD_KINDS[kind], v = currentStudent ? currentStudent[k.field] : '';
+  return k.multi ? parseArr(v) : (safeId(v) ? [v] : []);
+}
+function renderShots() {
+  if (!currentStudent) return;
+  Object.keys(UPLOAD_KINDS).forEach(kind => {
+    const k = UPLOAD_KINDS[kind], ids = shotIds(kind);
+    $(k.box).innerHTML = ids.length ? ids.map(id => thumbHtml(id, !!k.multi)).join('') : '<div class="small muted">還沒有上傳</div>';
+    if (!uploading) $(k.status).textContent = ids.length ? '✅ 已上傳' + (k.multi ? ' ' + ids.length + ' / ' + MAX_PHOTOS + ' 張' : '，可以重新上傳覆蓋') : '';
+  });
+  $('patrolBtn').disabled = shotIds('patrol').length >= MAX_PHOTOS;
+}
+
+function pickImage(kind) {
+  if (!currentStudent) return;
+  if (uploading) { showToast('上一張還在上傳，請稍等', 'error'); return; }
+  if (kind === 'patrol' && shotIds('patrol').length >= MAX_PHOTOS) { showToast('最多 ' + MAX_PHOTOS + ' 張，先刪掉一張再上傳', 'error'); return; }
+  pendingKind = kind;
+  const inp = $('fileInput');
+  inp.value = '';
+  inp.click();
+}
+
+function compressImage(file, maxSide, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('讀取檔案失敗'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('這個檔案不是可用的圖片'));
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function onFileChosen() {
+  const file = $('fileInput').files[0];
+  const kind = pendingKind;
+  if (!file || !kind) return;
+  const k = UPLOAD_KINDS[kind];
+  if (!/^image\//.test(file.type)) { showToast('請選擇圖片檔', 'error'); return; }
+  uploading = true;
+  $(k.status).textContent = '⏳ 壓縮中…';
+  try {
+    const dataUrl = await compressImage(file, 1600, 0.82);
+    $(k.status).textContent = '⏳ 上傳中，請不要關閉頁面…';
+    const res = await callGAS_POST({ action: 'uploadImage', account: currentStudent.account, kind: kind, dataUrl: dataUrl });
+    if (!res.ok) { showToast(res.error || '上傳失敗', 'error'); $(k.status).textContent = '⚠️ 上傳失敗，請再試一次'; return; }
+    localPreviews[res.fileId] = dataUrl;
+    currentStudent = res.student;
+    showToast('📷 ' + k.label + '上傳成功！', 'success');
+    if (res.share === 'private') showToast('提醒：學校雲端不允許公開分享，老師仍看得到檔案', '');
+  } catch (e) {
+    showToast('⚠️ ' + (e.message || '上傳失敗'), 'error');
+    $(k.status).textContent = '⚠️ 上傳失敗，請再試一次';
+  } finally {
+    uploading = false;
+    renderShots();
+  }
+}
+
+async function removePhoto(id) {
+  if (!currentStudent || uploading) return;
+  try {
+    const res = await callGAS_POST({ action: 'removePhoto', account: currentStudent.account, fileId: id });
+    if (!res.ok) { showToast(res.error || '刪除失敗', 'error'); return; }
+    currentStudent = res.student;
+    showToast('已刪除這張照片', 'success');
+    renderShots();
+  } catch (e) { showToast('⚠️ 刪除失敗', 'error'); }
+}
+
+/* ===================== 第一、二關 ===================== */
+function allChecked(cls) { return [...document.querySelectorAll('.' + cls)].every(c => c.checked); }
+function finishStage1() {
+  if (!allChecked('chk-1')) { showToast('特訓檢核還沒全部打勾喔！', 'error'); return; }
+  if (!shotIds('kp').length) { showToast('請先上傳因材網完成截圖', 'error'); return; }
+  saveStepAndGo(2);
+}
+function finishStage2() {
+  if (!allChecked('chk-2')) { showToast('兩個任務都完成了嗎？請打勾', 'error'); return; }
+  if (!shotIds('cert').length) { showToast('請先上傳「居家防震小答人」獎狀', 'error'); return; }
+  if (!needChars('learnNote', 10, '學到的事')) return;
+  saveStepAndGo(3);
+}
+
+/* ===================== 第三關 ===================== */
+function renderGeminiPrompt() {
+  $('geminiPrompt').textContent =
+`請你扮演「${config.eduName}」，陪我（車城國小四年級學生）學地震避難。
+規則：
+1. 用簡單的臺灣繁體中文回答，每次 2 到 4 句，先說「怎麼做」，再說「為什麼」。
+2. 依據「趴下、掩護、穩住」和「先避難、再疏散」的原則回答。
+3. 如果我說的是錯誤觀念（例如一搖就往外跑、躲在屋簷下），請先肯定我願意想，再告訴我正確做法。
+4. 每次最多問我一個問題，讓我想得更深。
+5. 不確定的事要說「請問老師」，不要亂編。
+我的第一個問題是：如果我在教室上課時遇到地震，我要怎麼保護自己？`;
+}
+function finishStage3() {
+  if (countChars($('eduQuestion').value) < 8) { showToast('請寫下你問 e度的問題（至少 8 字）', 'error'); $('eduQuestion').focus(); return; }
+  if (!needChars('eduAnswer', 20, 'e度的回答')) return;
+  if (!verifyValue()) { showToast('請選擇你的查證結果', 'error'); return; }
+  if (!needChars('eduVerifyWhy', 8, '查證說明')) return;
+  saveStepAndGo(4);
+}
+
+/* ===================== 第四關：逃出吧！地震小尖兵 學習單 =====================
+   題目集中定義在 WORKSHEET，日後改題目只改這裡。
+   type：mc 單選｜multi 複選｜text 簡答｜blanks 多格填空｜fill 有標準答案的填空｜spot 圖片標記複選 */
+const WORKSHEET = [
+  { sec: '地震小百科', page: '學習單 第 1～3 題',
+    intro: '🔎 可以上網查資料，或回到第三關問 e度教官，再用<b>自己的話</b>寫下來，不要整段複製貼上喔！',
+    items: [
+      { id: 'w1', type: 'blanks', q: '1. 請舉出三個造成地震的原因？', parts: ['原因一', '原因二', '原因三'], min: 2 },
+      { id: 'w2', type: 'text', q: '2. 地震「強度（震度）」與「規模」有什麼不同呢？', ph: '規模是……；震度是……', min: 15 },
+      { id: 'w2b', type: 'mc', q: '2-1 小測驗：同一次地震，車城和臺北哪一個數字可能不一樣？', opts: ['規模', '震度', '兩個一定一樣'], ans: 1, exp: '一次地震只有一個規模；震度是各地搖晃的程度，離震央越近通常越大。' },
+      { id: 'w3', type: 'text', q: '3. 臺灣的地震成因有哪些？', ph: '臺灣位在……板塊和……板塊的交界……', min: 12 }
+    ] },
+  { sec: '避難大作戰', page: '學習單 第 4～6 題',
+    items: [
+      { id: 'w4', type: 'fill', q: '4. 地震避難口訣是「趴下、＿＿、＿＿」，空格中應該填入什麼？', parts: ['第二個詞', '第三個詞'], answers: [['掩護'], ['穩住']], exp: '趴下、掩護、穩住！' },
+      { id: 'w5', type: 'multi', q: '5. 地震來臨時，應該遠離哪些東西？（可複選）', opts: ['窗戶和玻璃', '高高的書櫃、置物櫃', '吊燈、電風扇', '堅固的課桌', '招牌、電線桿、圍牆', '空曠操場的中央'], ans: [0, 1, 2, 4], exp: '會破裂、倒下、掉落的東西都要遠離；堅固的課桌可以用來掩護。' },
+      { id: 'w6', type: 'multi', q: '6. 地震來臨時，可以保護自己的物品有哪些？（可複選）', opts: ['書包', '防災頭套或安全帽', '坐墊或抱枕', '玻璃杯', '堅固的桌子', '檯燈'], ans: [0, 1, 2, 4], exp: '用書包、頭套、坐墊護住頭頸，或躲到堅固的桌子下。' }
+    ] },
+  { sec: '居家實境判斷', page: '學習單 第 7 題',
+    items: [
+      { id: 'w7', type: 'spot', q: '7. 請圈出圖片中「適合」在地震來臨時躲藏的地點（點圖上的號碼，可複選）', img: 'assets/ws_q7.jpg',
+        spots: [
+          { x: 14, y: 26, t: '窗戶旁' },
+          { x: 25, y: 52, t: '冰箱旁' },
+          { x: 36, y: 50, t: '玻璃屏風旁' },
+          { x: 54, y: 42, t: '門口' },
+          { x: 64, y: 60, t: '堅固的茶几下' },
+          { x: 73, y: 38, t: '電視和玻璃櫃前' },
+          { x: 49, y: 74, t: '沙發旁蹲低，用抱枕護頭' }
+        ], ans: [4, 6], exp: '堅固的桌子下最好；沒有桌子時，在沙發旁蹲低用抱枕護頭。窗戶、玻璃、冰箱、電視櫃可能破裂或倒下，門口也不是安全的躲避處。' }
+    ] },
+  { sec: 'VR 地震體驗', page: '學習單 第 8 題',
+    items: [
+      { id: 'w8', type: 'text', q: '8. 請簡單說說利用 VR 體驗地震的感受', ph: '搖晃的時候我覺得……，我馬上……，我學到……', min: 20 }
+    ] }
+];
+let wsAnswers = {};
+let wsRendered = false;
+
+function wsItems() { return WORKSHEET.reduce((a, s) => a.concat(s.items), []); }
+function parseWs(json) { try { const o = JSON.parse(json || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } }
+function normFill(s) { return String(s || '').replace(/[\s、，,。.「」]/g, ''); }
+function sameSet(a, b) { return Array.isArray(a) && a.slice().sort().join() === b.slice().sort().join(); }
+
+function itemDone(it) {
+  const v = wsAnswers[it.id];
+  if (it.type === 'mc') return v === it.ans;
+  if (it.type === 'multi' || it.type === 'spot') return sameSet(v, it.ans);
+  if (it.type === 'text') return countChars(v) >= it.min;
+  if (it.type === 'blanks') return Array.isArray(v) && it.parts.every((_, i) => countChars(v[i]) >= it.min);
+  if (it.type === 'fill') return Array.isArray(v) && it.answers.every((ok, i) => ok.indexOf(normFill(v[i])) >= 0);
+  return false;
+}
+function itemTouched(it) {
+  const v = wsAnswers[it.id];
+  if (v === undefined || v === null) return false;
+  if (Array.isArray(v)) return it.type === 'multi' || it.type === 'spot' ? true : v.some(x => x !== '' && x !== undefined && x !== null);
+  return v !== '';
+}
+function wsComplete() { return wsItems().every(itemDone); }
+
+function renderWorksheet() {
+  if (wsRendered) { updateWsProgress(); return; }
+  $('wsBox').innerHTML = WORKSHEET.map(s =>
+    '<div class="ws-sec"><div class="ws-sec-title">' + escapeHtml(s.sec) + ' <span class="tag">' + escapeHtml(s.page) + '</span></div>' +
+    (s.intro ? '<div class="scene small mt-1">' + s.intro + '</div>' : '') +
+    s.items.map(wsItemHtml).join('') + '</div>'
+  ).join('');
+  wsRendered = true;
+  attachVoiceAll();
+  wsItems().forEach(it => { if (wsAnswers[it.id] !== undefined) refreshItem(it); });
+  updateWsProgress();
+}
+
+function wsItemHtml(it) {
+  const id = it.id, v = wsAnswers[id];
+  let body = '';
+  if (it.type === 'mc') {
+    body = it.opts.map((o, i) =>
+      '<label class="opt"><input type="radio" name="ws_' + id + '" value="' + i + '"' + (v === i ? ' checked' : '') + ' onchange="wsPick(\'' + id + '\',' + i + ')"> ' + escapeHtml(o) + '</label>').join('');
+  } else if (it.type === 'multi') {
+    const arr = Array.isArray(v) ? v : [];
+    body = it.opts.map((o, i) =>
+      '<label class="opt"><input type="checkbox" name="ws_' + id + '" value="' + i + '"' + (arr.indexOf(i) >= 0 ? ' checked' : '') + ' onchange="wsMulti(\'' + id + '\')"> ' + escapeHtml(o) + '</label>').join('');
+  } else if (it.type === 'spot') {
+    const arr = Array.isArray(v) ? v : [];
+    body = '<div class="spot-wrap"><img src="' + escapeHtml(it.img) + '" alt="客廳的 VR 畫面">' +
+      it.spots.map((s, i) => '<button type="button" class="spot' + (arr.indexOf(i) >= 0 ? ' on' : '') + '" id="spot_' + id + '_' + i + '" style="left:' + s.x + '%;top:' + s.y + '%" aria-label="' + (i + 1) + ' ' + escapeHtml(s.t) + '" onclick="wsSpot(\'' + id + '\',' + i + ')">' + (i + 1) + '</button>').join('') +
+      '</div>' + it.spots.map((s, i) =>
+      '<label class="opt"><input type="checkbox" name="ws_' + id + '" value="' + i + '"' + (arr.indexOf(i) >= 0 ? ' checked' : '') + ' onchange="wsMulti(\'' + id + '\')"> <b>' + (i + 1) + '.</b> ' + escapeHtml(s.t) + '</label>').join('');
+  } else if (it.type === 'text') {
+    body = '<textarea class="textarea ws-ta" data-voice="1" id="wsin_' + id + '" placeholder="' + escapeHtml(it.ph || '') + '" oninput="wsText(\'' + id + '\')">' + escapeHtml(v || '') + '</textarea>' +
+      '<div class="counter" id="wscnt_' + id + '"></div>';
+  } else if (it.type === 'blanks' || it.type === 'fill') {
+    const arr = Array.isArray(v) ? v : [];
+    body = it.parts.map((p, i) => '<label class="label small mt-2" for="wsin_' + id + '_' + i + '">' + escapeHtml(p) + '</label>' +
+      '<input class="input" data-voice="1" id="wsin_' + id + '_' + i + '" value="' + escapeHtml(arr[i] || '') + '" oninput="wsParts(\'' + id + '\',' + it.parts.length + ')">').join('');
+  }
+  return '<details class="acc ws-item" id="wsacc_' + id + '" data-id="' + id + '"><summary><span class="ws-mark" id="wsmark_' + id + '">⬜</span> ' + escapeHtml(it.q) + '</summary>' +
+    '<div class="acc-body">' + body + '<div class="feedback hidden" id="wsfb_' + id + '"></div></div></details>';
+}
+
+function findItem(id) { return wsItems().find(x => x.id === id); }
+
+function refreshItem(it) {
+  const done = itemDone(it), touched = itemTouched(it);
+  const mark = $('wsmark_' + it.id), acc = $('wsacc_' + it.id), fb = $('wsfb_' + it.id);
+  if (!mark) return;
+  mark.textContent = done ? '✅' : (touched ? '✏️' : '⬜');
+  acc.classList.toggle('ok', done);
+  const objective = ['mc', 'multi', 'spot', 'fill'].indexOf(it.type) >= 0;
+  const fillReady = it.type !== 'fill' || (Array.isArray(wsAnswers[it.id]) && it.parts.every((_, i) => countChars(wsAnswers[it.id][i]) > 0));
+  acc.classList.toggle('ng', objective && touched && fillReady && !done);
+  if (objective && touched && fillReady) {
+    fb.className = 'feedback ' + (done ? 'ok' : 'ng');
+    fb.textContent = done ? '✅ 答對了！' + (it.exp || '') : '❌ 再想想看，可以問 e度教官或回去看影片！';
+  } else if (fb) fb.className = 'feedback hidden';
+  if (it.type === 'spot') {
+    const arr = Array.isArray(wsAnswers[it.id]) ? wsAnswers[it.id] : [];
+    it.spots.forEach((_, i) => { const b = $('spot_' + it.id + '_' + i); if (b) b.classList.toggle('on', arr.indexOf(i) >= 0); });
+    document.querySelectorAll('input[name="ws_' + it.id + '"]').forEach(c => c.checked = arr.indexOf(Number(c.value)) >= 0);
+  }
+  if (it.type === 'text') {
+    const c = $('wscnt_' + it.id), n = countChars(wsAnswers[it.id]);
+    c.textContent = n + ' / 至少 ' + it.min + ' 字' + (n >= it.min ? ' ✅' : '');
+    c.classList.toggle('ok', n >= it.min);
+  }
+}
+
+function updateWsProgress() {
+  const all = wsItems(), done = all.filter(itemDone).length;
+  $('wsProgressText').textContent = done + ' / ' + all.length + ' 題完成';
+  $('wsProgressFill').style.width = Math.round(done / all.length * 100) + '%';
+}
+
+function wsChanged(id) {
+  refreshItem(findItem(id));
+  updateWsProgress();
+  scheduleAutosave();
+}
+function wsPick(id, i) { wsAnswers[id] = i; wsChanged(id); }
+function wsMulti(id) {
+  wsAnswers[id] = [...document.querySelectorAll('input[name="ws_' + id + '"]:checked')].map(x => Number(x.value));
+  wsChanged(id);
+}
+function wsSpot(id, i) {
+  const arr = Array.isArray(wsAnswers[id]) ? wsAnswers[id].slice() : [];
+  const at = arr.indexOf(i);
+  if (at >= 0) arr.splice(at, 1); else arr.push(i);
+  wsAnswers[id] = arr;
+  wsChanged(id);
+}
+function wsText(id) { wsAnswers[id] = $('wsin_' + id).value; wsChanged(id); }
+function wsParts(id, n) {
+  const arr = [];
+  for (let i = 0; i < n; i++) arr.push($('wsin_' + id + '_' + i).value);
+  wsAnswers[id] = arr;
+  wsChanged(id);
+}
+
+function jumpToFirstUnanswered(manual) {
+  if (viewStep !== 4) return;
+  const all = wsItems();
+  const idx = all.findIndex(it => !itemDone(it));
+  document.querySelectorAll('.ws-item').forEach(d => d.open = false);
+  if (idx < 0) {
+    if (manual) showToast('🎉 學習單全部完成了！', 'success');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  const acc = $('wsacc_' + all[idx].id);
+  acc.open = true;
+  acc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (idx > 0) showToast('📍 從「' + all[idx].q.slice(0, 12) + '…」繼續作答', '');
+}
+
+function finishStage4() {
+  const left = wsItems().filter(it => !itemDone(it));
+  if (left.length) {
+    showToast('還有 ' + left.length + ' 題沒完成（或沒答對）喔！', 'error');
+    jumpToFirstUnanswered(true);
+    return;
+  }
+  saveStepAndGo(5);
+}
+
+/* ===================== 第五關：校園踏查 ===================== */
+let currentCampus = '';
+let currentZone = '';
+
+function renderPatrol() {
+  $('maxPhotos').textContent = MAX_PHOTOS;
+  $('campusBox').innerHTML = CAMPUSES.map((c, i) =>
+    '<div class="campus-card' + (currentCampus === c.key ? ' on' : '') + '">' +
+      '<img src="' + c.img + '" alt="' + c.key + '平面圖" loading="lazy">' +
+      '<div class="row between"><b>' + (currentCampus === c.key ? '✅ ' : '') + c.key + '</b>' +
+      '<button class="btn btn-ghost btn-sm" onclick="openPlan(' + i + ')">🔍 放大</button></div>' +
+      '<button class="btn ' + (currentCampus === c.key ? 'btn-dark' : 'btn-ghost') + ' btn-sm" onclick="pickCampus(' + i + ')">' + (currentCampus === c.key ? '已選擇' : '選這個校區') + '</button>' +
+    '</div>'
+  ).join('');
+  $('zoneBox').innerHTML = ZONES.map((z, i) =>
+    '<button class="chip' + (currentZone === z ? ' on' : '') + '" onclick="pickZone(' + i + ')">' + escapeHtml(z) + '</button>'
+  ).join('');
+  $('zoneOther').classList.toggle('hidden', currentZone !== '其他');
+  const c = CAMPUSES.find(x => x.key === currentCampus);
+  $('assemblyTip').innerHTML = c ? c.tip + '<br>💡 記得：<b>先避難、再疏散</b>。搖晃時就地趴下、掩護、穩住；停止後聽老師指示再移動。' : '👆 先選擇校區，這裡會提醒你集合點。';
+  renderShots();
+  updateCounter('hazard', 'hazardCounter', 10);
+  updateCounter('hidePlace', 'hideCounter', 8);
+  updateCounter('route', 'routeCounter', 10);
+}
+function pickCampus(i) { currentCampus = CAMPUSES[i].key; renderPatrol(); scheduleAutosave(); }
+function pickZone(i) {
+  currentZone = ZONES[i];
+  renderPatrol();
+  if (currentZone === '其他') $('zoneOther').focus();
+  scheduleAutosave();
+}
+function openPlan(i) {
+  const c = CAMPUSES[i];
+  openModal({ title: '🗺️ ' + c.key + ' 校園平面圖', wide: true, html: '<img class="plan-big" src="' + c.img + '" alt="' + c.key + '平面圖"><div class="small muted mt-1">示意圖，標「待確認」的地方請以老師說明為準。</div>' });
+}
+function finishStage5() {
+  if (!currentCampus) { showToast('請先選擇校區', 'error'); return; }
+  if (!zoneValue()) { showToast('請選擇（或填寫）你們負責的場域', 'error'); return; }
+  if (!shotIds('patrol').length) { showToast('請至少上傳 1 張危險角落的照片', 'error'); return; }
+  if (!needChars('hazard', 10, '可能的危險')) return;
+  if (!needChars('hidePlace', 8, '躲避方式')) return;
+  if (!needChars('route', 10, '疏散路線')) return;
+  saveStepAndGo(6);
+}
+
+/* ===================== 第六關：逃生秘笈＋心得 ===================== */
+function renderReflectPreview() {
+  if (!currentStudent) return;
+  $('reflectPreview').innerHTML = REFLECT_QS.map((r, i) => {
+    const el = $('in_' + r.key);
+    const v = el ? el.value : (currentStudent[r.key] || '');
+    const n = countChars(v), ok = n >= config.minReflectChars;
+    return '<div class="card card-tight"><div class="row between"><b>' + (i + 1) + '. ' + escapeHtml(r.q) + '</b>' +
+      '<span class="tag ' + (ok ? 'tag-green' : 'tag-red') + '">' + (ok ? '✅ ' : '') + n + ' 字</span></div>' +
+      (v ? '<div class="small muted mt-1 clamp-2">' + escapeHtml(v) + '</div>' : '<div class="small muted mt-1">尚未填寫</div>') + '</div>';
+  }).join('');
+}
+function renderReflectForm() {
+  if ($('in_reflect1')) return;
+  $('reflectForm').innerHTML = REFLECT_QS.map((r, i) =>
+    '<div><label class="label" for="in_' + r.key + '">' + (i + 1) + '. ' + escapeHtml(r.q) + '</label>' +
+    '<textarea class="textarea" data-voice="1" id="in_' + r.key + '" placeholder="' + escapeHtml(r.ph) + '" oninput="updateCounter(\'in_' + r.key + '\',\'cnt_' + r.key + '\',config.minReflectChars)">' +
+    escapeHtml(currentStudent[r.key] || '') + '</textarea><div class="counter" id="cnt_' + r.key + '"></div></div>'
+  ).join('');
+  REFLECT_QS.forEach(r => updateCounter('in_' + r.key, 'cnt_' + r.key, config.minReflectChars));
+  attachVoiceAll();
+}
+async function submitReflections() {
+  if (countChars($('canvaTitle').value) < 2) { closeSheet(); showToast('請先填寫逃生秘笈作品名稱', 'error'); $('canvaTitle').focus(); return; }
+  if (!$('canvaDone').checked) { closeSheet(); showToast('請確認已上傳到作品畫廊並打勾', 'error'); return; }
+  for (let i = 0; i < REFLECT_QS.length; i++) {
+    const r = REFLECT_QS[i], n = countChars($('in_' + r.key).value);
+    if (n < config.minReflectChars) {
+      showToast('第 ' + (i + 1) + ' 題還差 ' + (config.minReflectChars - n) + ' 字喔！', 'error');
+      $('in_' + r.key).focus();
+      return;
+    }
+  }
+  const wasDone = currentStudent.completed;
+  const ok = await saveStepAndGo(TOTAL_STEPS + 1);
+  if (!ok) return;
+  closeSheet();
+  if (!wasDone) {
+    openModal({
+      title: '🏆 闖關成功！',
+      html: '<div class="center"><div class="badge-big">🛡️</div><p class="mt-2"><b>' + escapeHtml(currentStudent.name) + '</b> 獲得徽章</p><div class="card-title mt-1">校園防震特攻隊員</div><p class="small muted mt-2">總經驗值 ' + currentStudent.xp + ' XP。記得到作品畫廊幫同學的逃生秘笈按讚！</p></div>',
+      actions: [{ label: '太棒了！', cls: 'btn-primary' }]
+    });
+  } else {
+    showToast('✏️ 心得已更新', 'success');
+  }
+}
+
+function renderDone() {
+  const s = currentStudent;
+  $('doneSummary').textContent = '你完成了「' + (s.canvaTitle || '校園逃生秘笈') + '」，負責的場域是 ' + (s.campus || '') + '・' + (s.zone || '') + '。總經驗值 ' + s.xp + ' XP！';
+}
+
+/* ===================== 自動存檔 / 本機備份 ===================== */
+let autosaveTimer = null;
+function scheduleAutosave() {
+  if (!currentStudent) return;
+  backupLocal();
+  setSaveStatus('✏️ 編輯中…', '');
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => saveDraft(true), 2500);
+}
+function setSaveStatus(text, cls) {
+  [$('wsSaveTag'), $('saveStatus')].forEach(el => { if (el) { el.textContent = text; el.className = 'tag ' + (cls || ''); } });
+}
+function draftKey() { return currentStudent ? 'eq_draft_' + currentStudent.account : ''; }
+function backupLocal() {
+  if (!currentStudent) return;
+  const f = { ws: wsAnswers, t: Date.now() };
+  TEXT_FIELDS.forEach(k => f[k] = $(k).value);
+  REFLECT_QS.forEach(r => { const el = $('in_' + r.key); if (el) f[r.key] = el.value; });
+  lsSet(draftKey(), JSON.stringify(f));
+}
+function mergeLocalDraft() {
+  let d = null;
+  try { d = JSON.parse(lsGet(draftKey()) || 'null'); } catch (e) {}
+  if (!d) return;
+  let restored = 0;
+  TEXT_FIELDS.forEach(k => {
+    if (d[k] && countChars(d[k]) > countChars($(k).value)) { $(k).value = d[k]; restored++; }
+  });
+  REFLECT_QS.forEach(r => { if (d[r.key] && countChars(d[r.key]) > countChars(currentStudent[r.key])) { currentStudent[r.key] = d[r.key]; restored++; } });
+  Object.keys(d.ws || {}).forEach(k => {
+    const a = d.ws[k], b = wsAnswers[k];
+    const len = x => Array.isArray(x) ? x.map(y => String(y)).join('').length : String(x === undefined ? '' : x).length;
+    if (b === undefined || len(a) > len(b)) { wsAnswers[k] = a; restored++; }
+  });
+  if (restored) { showToast('💡 已找回這台電腦上還沒上傳的內容', 'success'); setTimeout(() => saveDraft(true), 800); }
+}
+document.addEventListener('input', e => {
+  if (!currentStudent) return;
+  if (e.target.closest && e.target.closest('#stage-2, #stage-3, #stage-5, #stage-6, #sheet')) scheduleAutosave();
+});
+document.addEventListener('change', e => {
+  if (!currentStudent) return;
+  if (e.target.name === 'eduVerify' || e.target.id === 'canvaDone') scheduleAutosave();
+});
+window.addEventListener('pagehide', () => {
+  if (!currentStudent || !gasReady()) return;
+  backupLocal();
+  try {
+    const body = JSON.stringify({ action: 'saveProgress', account: currentStudent.account, step: currentStudent.step, xp: currentStudent.xp, fields: collectCurrentFields() });
+    navigator.sendBeacon(DEFAULT_GAS_URL, new Blob([body], { type: 'text/plain' }));
+  } catch (e) {}
+});
+
+/* ===================== 語音輸入（Web Speech API） ===================== */
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recTarget = null, recBtn = null, recBase = '';
+function attachVoiceAll() {
+  document.querySelectorAll('[data-voice]').forEach(el => {
+    if (el.dataset.voiceOn) return;
+    el.dataset.voiceOn = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'voice-wrap';
+    el.parentNode.insertBefore(wrap, el);
+    wrap.appendChild(el);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mic-btn';
+    b.title = '按一下用說的輸入，再按一下停止';
+    b.setAttribute('aria-label', '語音輸入');
+    b.textContent = '🎤';
+    b.onclick = () => toggleVoice(el, b);
+    wrap.appendChild(b);
+  });
+}
+function toggleVoice(el, btn) {
+  if (!SpeechRec) { showToast('這個瀏覽器不支援語音輸入，請改用 Chrome', 'error'); return; }
+  if (rec && recTarget === el) { stopVoice(); return; }
+  stopVoice();
+  rec = new SpeechRec();
+  rec.lang = 'zh-TW';
+  rec.interimResults = true;
+  rec.continuous = true;
+  recTarget = el; recBtn = btn; recBase = el.value;
+  btn.classList.add('on'); btn.textContent = '⏹️';
+  rec.onresult = ev => {
+    let fin = '', tmp = '';
+    for (let i = 0; i < ev.results.length; i++) {
+      const t = ev.results[i][0].transcript;
+      if (ev.results[i].isFinal) fin += t; else tmp += t;
+    }
+    el.value = recBase + fin + tmp;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  rec.onerror = ev => {
+    if (ev.error === 'not-allowed') showToast('請允許瀏覽器使用麥克風', 'error');
+    else if (ev.error !== 'no-speech' && ev.error !== 'aborted') showToast('語音辨識出錯：' + ev.error, 'error');
+  };
+  rec.onend = () => { if (recBtn) { recBtn.classList.remove('on'); recBtn.textContent = '🎤'; } rec = null; recTarget = null; recBtn = null; };
+  try { rec.start(); showToast('🎤 請開始說話，說完再按 ⏹️', ''); } catch (e) { stopVoice(); }
+}
+function stopVoice() {
+  if (rec) { try { rec.stop(); } catch (e) {} }
+  if (recBtn) { recBtn.classList.remove('on'); recBtn.textContent = '🎤'; }
+}
+
+/* ===================== 教師主控台 ===================== */
+function openTeacherLogin() {
+  openModal({
+    title: '👩‍🏫 教師登入',
+    html: '<label class="label" for="tPwd">教師密碼</label><input class="input" id="tPwd" type="password" autocomplete="current-password"><div class="field-err hidden" id="tErr"></div>',
+    actions: [
+      { label: '取消', cls: 'btn-ghost' },
+      { label: '登入', cls: 'btn-dark', keepOpen: true, onClick: () => {
+        const pwd = $('tPwd').value;
+        if (!pwd) { $('tErr').textContent = '請輸入密碼'; $('tErr').classList.remove('hidden'); return; }
+        teacherPwd = pwd;
+        loadStudents(true);
+      } }
+    ]
+  });
+  setTimeout(() => { const p = $('tPwd'); if (p) { p.focus(); p.onkeydown = e => { if (e.key === 'Enter') $('modalActions').lastChild.click(); }; } }, 50);
+}
+
+function loadStudents(fromLogin) {
+  if (!fromLogin) $('teacherBox').innerHTML = '<div class="card"><div class="skel skel-lg"></div><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div>';
+  callGAS_JSONP({ action: 'getStudents', pwd: teacherPwd }, (err, res) => {
+    if (err) { showConnectionError(); if (fromLogin && $('tErr')) { $('tErr').textContent = '⚠️ 無法連線'; $('tErr').classList.remove('hidden'); } return; }
+    if (!res.ok) {
+      if (fromLogin && $('tErr')) { $('tErr').textContent = res.error || '密碼錯誤'; $('tErr').classList.remove('hidden'); }
+      else showToast(res.error || '讀取失敗', 'error');
+      return;
+    }
+    if (fromLogin) closeModal();
+    allStudents = (res.data || []).sort((a, b) => (b.xp - a.xp) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    $('viewLogin').classList.add('hidden');
+    $('viewQuest').classList.add('hidden');
+    $('viewTeacher').classList.remove('hidden');
+    $('hamburgerBtn').classList.add('hidden');
+    buildDateFilter();
+    buildCampusFilter();
+    buildFocusField();
+    renderStudents();
+  });
+}
+
+function exitTeacher() {
+  teacherPwd = '';
+  allStudents = [];
+  $('viewTeacher').classList.add('hidden');
+  if (currentStudent) enterQuest(currentStudent); else $('viewLogin').classList.remove('hidden');
+}
+
+function buildDateFilter() {
+  const sel = $('dateFilter');
+  const keep = sel.value;
+  const dates = [...new Set(allStudents.map(s => String(s.updatedAt).slice(0, 10)).filter(Boolean))].sort().reverse();
+  sel.innerHTML = '<option value="">📅 全部日期</option>' + dates.map(d => '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + '</option>').join('');
+  if (dates.indexOf(keep) >= 0) sel.value = keep;
+}
+function buildCampusFilter() {
+  const sel = $('campusFilter');
+  const keep = sel.value;
+  sel.innerHTML = '<option value="">🏫 全部校區</option>' + CAMPUSES.map(c => '<option value="' + c.key + '">' + c.key + '</option>').join('') + '<option value="_none">尚未選校區</option>';
+  sel.value = keep;
+}
+function buildFocusField() {
+  const sel = $('focusField');
+  if (sel.options.length) return;
+  sel.innerHTML = '<option value="">🔍 聚焦：全部欄位</option>' + ANSWER_FIELDS.map(f => '<option value="' + f.key + '">' + f.icon + ' ' + escapeHtml(f.label) + '</option>').join('');
+}
+function setTeacherView(mode) {
+  teacherViewMode = mode;
+  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  $('focusField').classList.toggle('hidden', mode !== 'card');
+  renderStudents();
+}
+function filteredStudents() {
+  const d = $('dateFilter').value, c = $('campusFilter').value;
+  return allStudents.filter(s =>
+    (!d || String(s.updatedAt).slice(0, 10) === d) &&
+    (!c || (c === '_none' ? !s.campus : s.campus === c)));
+}
+function stepDone(s) { return Math.min(s.step - 1, TOTAL_STEPS); }
+
+function teacherThumb(id) {
+  const sid = safeId(id);
+  if (!sid) return '';
+  return '<div class="thumb"><a href="' + driveView(sid) + '" target="_blank" rel="noopener" style="display:block;height:100%">' +
+    '<img src="' + driveThumb(sid) + '" alt="學生上傳的圖片" loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this)"></a></div>';
+}
+function fieldHtml(f, s, clamp) {
+  if (f.place) return (s.campus || s.zone) ? '<div>' + escapeHtml((s.campus || '—') + '・' + (s.zone || '—')) + '</div>' : '<span class="muted">—</span>';
+  const v = s[f.key];
+  if (!v) return '<span class="muted">—</span>';
+  if (f.img) return '<div class="thumb-grid">' + teacherThumb(v) + '</div>';
+  if (f.imgs) { const ids = parseArr(v); return ids.length ? '<div class="thumb-grid">' + ids.map(teacherThumb).join('') + '</div>' : '<span class="muted">—</span>'; }
+  if (f.ws) return wsSummaryHtml(v, !clamp);
+  return '<div class="pre ' + (clamp || '') + '">' + escapeHtml(v) + '</div>';
+}
+
+function wsStats(json) {
+  const saved = wsAnswers;
+  wsAnswers = parseWs(json);
+  const all = wsItems(), done = all.filter(itemDone).length, ans = wsAnswers;
+  wsAnswers = saved;
+  return { done: done, total: all.length, ans: ans };
+}
+function wsSummaryHtml(json, full) {
+  const st = wsStats(json), a = st.ans;
+  const t = x => escapeHtml(Array.isArray(x) ? x.filter(Boolean).join('／') : (x || '—'));
+  let html = '<div><span class="tag ' + (st.done === st.total ? 'tag-green' : '') + '">完成 ' + st.done + ' / ' + st.total + ' 題</span></div>';
+  const rows = full
+    ? [['1. 地震原因', a.w1], ['2. 震度與規模', a.w2], ['3. 臺灣地震成因', a.w3], ['8. VR 體驗感受', a.w8]]
+    : [['2. 震度與規模', a.w2], ['8. VR 體驗感受', a.w8]];
+  html += rows.map(r => '<div class="small mt-1"><b>' + r[0] + '：</b><span class="pre">' + t(r[1]) + '</span></div>').join('');
+  return html;
+}
+
+function renderStats(list) {
+  const done = list.filter(s => s.completed).length;
+  const avg = list.length ? Math.round(list.reduce((a, s) => a + (s.xp || 0), 0) / list.length) : 0;
+  const stats = [
+    { label: '👥 學員人數', n: list.length, box: 'stat stat-blue' },
+    { label: '🏆 已完賽', n: done, box: 'stat stat-green' },
+    { label: '🚧 進行中', n: list.length - done, box: 'stat stat-red' },
+    { label: '⭐ 平均 XP', n: avg, box: 'stat stat-gold' }
+  ];
+  $('statsBox').innerHTML = stats.map(s => '<div class="' + s.box + '"><div class="small">' + s.label + '</div><div class="stat-n">' + s.n + '</div></div>').join('');
+}
+
+function renderStudents() {
+  const list = filteredStudents();
+  renderStats(list);
+  if (!list.length) { $('teacherBox').innerHTML = '<div class="card muted center">目前沒有學員資料</div>'; return; }
+  if (teacherViewMode === 'table') renderTable(list);
+  else if (teacherViewMode === 'list') renderList(list);
+  else renderCards(list);
+}
+
+function progressHtml(s) {
+  const d = stepDone(s);
+  return '<div class="row"><div class="mini-bar" style="flex:1"><div class="mini-fill ' + (s.completed ? 'full' : '') + '" style="width:' + (d / TOTAL_STEPS * 100) + '%"></div></div><span class="small">' + d + '/' + TOTAL_STEPS + '</span></div>';
+}
+function kebabHtml(s) {
+  return '<button class="kebab-btn" aria-label="更多動作" onclick="openKebab(event,\'' + escapeHtml(s.account) + '\')">⋮</button>';
+}
+function okMark(v) { return v ? '<span class="tag tag-green">✅</span>' : '<span class="tag">—</span>'; }
+
+function renderTable(list) {
+  $('teacherBox').innerHTML = '<div class="table-wrap"><table class="table"><thead><tr>' +
+    '<th>學員</th><th>進度</th><th>XP</th><th>截圖／獎狀</th><th>e度提問</th><th>學習單</th><th>校區・場域</th><th>照片</th><th>逃生秘笈</th><th>更新時間</th><th></th></tr></thead><tbody>' +
+    list.map(s => {
+      const w = wsStats(s.worksheet);
+      return '<tr><td><b>' + escapeHtml(s.name) + '</b><div class="small muted">' + escapeHtml(s.account) + '</div></td>' +
+        '<td style="min-width:120px">' + progressHtml(s) + '</td>' +
+        '<td>' + (s.xp || 0) + '</td>' +
+        '<td>' + okMark(s.kpShot) + ' ' + okMark(s.certShot) + '</td>' +
+        '<td style="max-width:220px"><div class="small clamp-2">' + escapeHtml(s.eduQuestion || '—') + '</div></td>' +
+        '<td><span class="tag ' + (w.done === w.total ? 'tag-green' : '') + '">' + w.done + '/' + w.total + '</span></td>' +
+        '<td class="small">' + escapeHtml((s.campus || '—') + '・' + (s.zone || '—')) + '</td>' +
+        '<td>' + parseArr(s.patrolPhotos).length + ' 張</td>' +
+        '<td class="small" style="max-width:180px">' + escapeHtml(s.canvaTitle || '—') + '</td>' +
+        '<td class="small">' + escapeHtml(s.updatedAt) + '</td>' +
+        '<td>' + kebabHtml(s) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+
+function renderList(list) {
+  $('teacherBox').innerHTML = '<div class="stack">' + list.map(s =>
+    '<div class="card"><div class="row between"><div><b style="font-size:17px">' + escapeHtml(s.name) + '</b> <span class="small muted">' + escapeHtml(s.account) + '</span> ' +
+    (s.completed ? '<span class="tag tag-green">🏆 完賽</span>' : '<span class="tag">第 ' + Math.min(s.step, TOTAL_STEPS) + ' 關</span>') + ' <span class="tag tag-gold">' + (s.xp || 0) + ' XP</span></div>' + kebabHtml(s) + '</div>' +
+    '<div class="mt-1">' + progressHtml(s) + '</div>' +
+    ANSWER_FIELDS.map(f => '<div class="field-block"><div class="field-label">' + f.icon + ' ' + escapeHtml(f.label) + '</div>' + fieldHtml(f, s, 'clamp-4') + '</div>').join('') +
+    '</div>'
+  ).join('') + '</div>';
+}
+
+function renderCards(list) {
+  const focus = $('focusField').value;
+  const fields = focus ? ANSWER_FIELDS.filter(f => f.key === focus) : ANSWER_FIELDS;
+  $('teacherBox').innerHTML = '<div class="grid-3">' + list.map(s =>
+    '<div class="card card-tight"><div class="row between"><div><b>' + escapeHtml(s.name) + '</b> ' + (s.completed ? '<span class="tag tag-green">🏆</span>' : '<span class="tag">' + stepDone(s) + '/' + TOTAL_STEPS + '</span>') + '</div>' +
+    '<div class="row"><button class="btn btn-ghost btn-sm" onclick="openStudentDetail(\'' + escapeHtml(s.account) + '\')">全文</button>' + kebabHtml(s) + '</div></div>' +
+    fields.map(f => '<div class="field-block"><div class="field-label">' + f.icon + ' ' + escapeHtml(f.label) + '</div>' + fieldHtml(f, s, focus ? '' : 'clamp-4') + '</div>').join('') +
+    '</div>'
+  ).join('') + '</div>';
+}
+
+function findStudent(account) { return allStudents.find(s => s.account === account); }
+
+function openStudentDetail(account) {
+  const s = findStudent(account);
+  if (!s) return;
+  openModal({
+    title: '📜 ' + s.name + ' 的闖關成果',
+    wide: true,
+    html: '<div class="row-wrap"><span class="tag">' + escapeHtml(s.account) + '</span><span class="tag tag-gold">' + s.xp + ' XP</span>' +
+      (s.completed ? '<span class="tag tag-green">🏆 完賽</span>' : '<span class="tag">第 ' + Math.min(s.step, TOTAL_STEPS) + ' 關</span>') + '</div>' +
+      ANSWER_FIELDS.map(f => '<div class="field-block"><div class="field-label">' + f.icon + ' ' + escapeHtml(f.label) + '</div>' + fieldHtml(f, s) + '</div>').join('') +
+      '<div class="small muted mt-2">建立：' + escapeHtml(s.createdAt) + '｜更新：' + escapeHtml(s.updatedAt) + '</div>'
+  });
+}
+
+function openKebab(ev, account) {
+  ev.stopPropagation();
+  const m = $('kebabMenu');
+  m.innerHTML =
+    '<button class="kebab-item" onclick="closeKebab();openStudentDetail(\'' + escapeHtml(account) + '\')">📜 看全文與照片</button>' +
+    '<button class="kebab-item danger" onclick="closeKebab();confirmReset(\'' + escapeHtml(account) + '\')">♻️ 重設進度</button>';
+  m.classList.remove('hidden');
+  const r = ev.currentTarget.getBoundingClientRect();
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
+  m.style.top = (r.bottom + h + 8 > window.innerHeight ? r.top - h - 4 : r.bottom + 4) + 'px';
+}
+function closeKebab() { $('kebabMenu').classList.add('hidden'); }
+document.addEventListener('click', e => { if (!e.target.closest('#kebabMenu')) closeKebab(); });
+window.addEventListener('scroll', closeKebab, true);
+
+function confirmReset(account) {
+  const s = findStudent(account);
+  if (!s) return;
+  openModal({
+    title: '♻️ 確定要重設進度？',
+    html: '<p>將清除 <b>' + escapeHtml(s.name) + '</b>（' + escapeHtml(s.account) + '）的所有闖關內容與經驗值，回到第一關。</p><p class="small muted mt-1">雲端硬碟裡的照片會保留，不會刪除。此動作無法復原。</p>',
+    actions: [
+      { label: '取消', cls: 'btn-ghost' },
+      { label: '確定重設', cls: 'btn-primary', onClick: () => doReset(account) }
+    ]
+  });
+}
+async function doReset(account) {
+  try {
+    const res = await callGAS_POST({ action: 'resetStudent', pwd: teacherPwd, account: account });
+    if (!res.ok) { showToast(res.error || '重設失敗', 'error'); return; }
+    showToast('已重設 ' + res.student.name + ' 的進度', 'success');
+    loadStudents();
+  } catch (e) { showToast('⚠️ 重設失敗', 'error'); }
+}
+
+/* ===================== 初始化 ===================== */
+(function init() {
+  renderVersion();
+  renderChips('chipsEdu', PROMPT_CHIPS_EDU);
+  renderChips('chipsMyth', PROMPT_CHIPS_MYTH);
+  attachVoiceAll();
+  applyConfig();
+  loadConfig();
+  $('fileInput').addEventListener('change', onFileChosen);
+  $('zoneOther').addEventListener('input', scheduleAutosave);
+  const last = lsGet('eq_last_account');
+  if (last) $('loginAccount').value = last;
+  $('loginName').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  $('loginAccount').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginName').focus(); });
+})();
+</script>
+</body>
+</html>
