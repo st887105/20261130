@@ -701,8 +701,9 @@ img{max-width:100%}
 /* ===================== 設定 ===================== */
 // ⚠️ 部署 GAS 後，把 Web App 網址貼在這裡（https://script.google.com/macros/s/……/exec）
 const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyV6O7Yt-Jw_CrSHjDHpBzwKUmq-RSHcTsFh_v_gD6Zxzx2qreUz1yDOjNlclZo1GmSvw/exec';
-const APP_VERSION = 'v1.2';
+const APP_VERSION = 'v1.3';
 const CHANGELOG = [
+  { version: 'v1.3', date: '2026-12-01', desc: '平面圖再修正：本校附設幼兒園改在教學大樓最北端；溫泉分校 C 棟延伸併入原 B 棟位置並改名「教學大樓」，原教學大樓 A 改名「屏東教育創新基地」，籃球場移到出入口西方；圖片加版本參數避免讀到舊圖。' },
   { version: 'v1.2', date: '2026-12-01', desc: '第四關取消第 8 題 VR 體驗；學習單可分次完成：顯示上次存檔時間與完成題數、新增「存檔，下次再寫」按鈕、切換分頁查資料時立即存檔。三校區平面圖更新（本校幼兒園移到行政教學大樓最外側、校門確認；溫泉分校取消 B 棟、新增籃球場、出入口確認；射寮分校取消附屬建物、設施改為儲藏室、出入口確認），並可下載高解析 PNG／SVG 給 Canva 使用。' },
   { version: 'v1.1', date: '2026-12-01', desc: '第二關任務 A：原消防署互動影片無法使用，改為內嵌 YouTube 影片「遇到地震怎麼辦」(hf78j5Ph9vE)，並保留「在 YouTube 開啟影片」按鈕。' },
   { version: 'v1.0', date: '2026-11-30', desc: '初版：六關闖關（因材網 DP-3-1-B02 特訓＋截圖 → 消防署互動影片與居家防震小答人獎狀上傳 → 因材網專屬 e度防震教官提問與 AI 查證 → 「逃出吧！地震小尖兵」學習單（語音輸入、自動存檔、從未完成處繼續）→ 三校區校園踏查與場域危機分析（照片上傳雲端硬碟）→ Canva 逃生秘笈上傳作品畫廊與心得），PTC 帳號登入，教師主控台表格／清單／圖卡三檢視、校區篩選與截圖預覽。' }
@@ -718,9 +719,9 @@ const STAGES = [
   { n: 6, icon: '🎨', title: '逃生秘笈' }
 ];
 const CAMPUSES = [
-  { key: '本校', file: 'plan_main', img: 'assets/plan_main.png', tip: '🏫 車城國小本校：第一集合點是<b>操場（田徑場）</b>，出入口是圖上藍色「門」的校門。最終避難集合點請以老師公告為準。' },
-  { key: '溫泉分校', file: 'plan_wenquan', img: 'assets/plan_wenquan.png', tip: '♨️ 溫泉分校：第一集合點是<b>操場</b>，出入口是圖上藍色「門」的位置。最終集合點請問老師。' },
-  { key: '射寮分校', file: 'plan_sheliao', img: 'assets/plan_sheliao.png', tip: '🌊 射寮分校：第一集合點是<b>操場</b>，出入口是圖上藍色「門」的位置。最終集合點請問老師。' }
+  { key: '本校', file: 'plan_main', img: 'assets/plan_main.png?v=1.3', tip: '🏫 車城國小本校：第一集合點是<b>操場（田徑場）</b>，出入口是圖上藍色「門」的校門。最終避難集合點請以老師公告為準。' },
+  { key: '溫泉分校', file: 'plan_wenquan', img: 'assets/plan_wenquan.png?v=1.3', tip: '♨️ 溫泉分校：第一集合點是<b>操場</b>，出入口是圖上藍色「門」的位置。最終集合點請問老師。' },
+  { key: '射寮分校', file: 'plan_sheliao', img: 'assets/plan_sheliao.png?v=1.3', tip: '🌊 射寮分校：第一集合點是<b>操場</b>，出入口是圖上藍色「門」的位置。最終集合點請問老師。' }
 ];
 const ZONES = ['教室', '走廊／樓梯', '操場', '圖書室', '活動中心', '廁所', '自然教室', '電腦教室', '遊戲器材區', '其他'];
 const MAX_PHOTOS = 3;
@@ -1518,8 +1519,8 @@ function pickZone(i) {
 function planDownloadBtns(c) {
   const base = '車城國小' + c.key + '_校園平面圖';
   return '<div class="row-wrap">' +
-    '<a class="btn btn-ghost btn-sm" href="assets/' + c.file + '_hd.png" download="' + base + '_高解析.png">⬇️ 下載清晰 PNG</a>' +
-    '<a class="btn btn-ghost btn-sm" href="assets/' + c.file + '.svg" download="' + base + '.svg">⬇️ 下載 SVG</a>' +
+    '<a class="btn btn-ghost btn-sm" href="assets/' + c.file + '_hd.png?v=1.3" download="' + base + '_高解析.png">⬇️ 下載清晰 PNG</a>' +
+    '<a class="btn btn-ghost btn-sm" href="assets/' + c.file + '.svg?v=1.3" download="' + base + '.svg">⬇️ 下載 SVG</a>' +
   '</div>';
 }
 function openPlan(i) {
