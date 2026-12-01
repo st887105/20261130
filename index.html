@@ -515,14 +515,16 @@ img{max-width:100%}
       <div class="card stack">
         <div class="row-wrap"><span class="tag tag-blue">第四關</span><span class="tag">+100 XP</span><span class="tag tag-green" id="wsSaveTag">☁️ 自動存檔中</span></div>
         <div class="card-title">📝 逃出吧！地震小尖兵 學習單</div>
-        <p class="card-sub">上網找資料、問 e度教官，再用<b>自己的話</b>回答。每打一個字都會<b>自動存檔</b>，下次登入會從還沒寫完的地方繼續。不想打字？按 <b>🎤</b> 用說的！</p>
+        <p class="card-sub">上網找資料、問 e度教官，再用<b>自己的話</b>回答。<b>不用一次寫完！</b>每打一個字都會<b>自動存檔</b>，下次登入會從還沒寫完的地方繼續。不想打字？按 <b>🎤</b> 用說的！</p>
         <div>
           <div class="row between small"><span>完成進度</span><span id="wsProgressText">0 / 0</span></div>
           <div class="xp-bar mt-1"><div class="xp-fill" id="wsProgressFill" style="width:0%"></div></div>
         </div>
+        <div class="small muted" id="wsLastSaved"></div>
         <div id="wsBox"></div>
         <div class="row-wrap">
           <button class="btn btn-ghost" onclick="saveDraft()">💾 立即存檔</button>
+          <button class="btn btn-ghost" onclick="saveAndPause()">⏸️ 存檔，下次再寫</button>
           <button class="btn btn-ghost" onclick="jumpToFirstUnanswered(true)">🔎 跳到還沒寫的題目</button>
           <button class="btn btn-primary" onclick="finishStage4()">學習單完成，前往第五關 →</button>
         </div>
@@ -699,8 +701,9 @@ img{max-width:100%}
 /* ===================== 設定 ===================== */
 // ⚠️ 部署 GAS 後，把 Web App 網址貼在這裡（https://script.google.com/macros/s/……/exec）
 const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyV6O7Yt-Jw_CrSHjDHpBzwKUmq-RSHcTsFh_v_gD6Zxzx2qreUz1yDOjNlclZo1GmSvw/exec';
-const APP_VERSION = 'v1.1';
+const APP_VERSION = 'v1.2';
 const CHANGELOG = [
+  { version: 'v1.2', date: '2026-12-01', desc: '第四關取消第 8 題 VR 體驗；學習單可分次完成：顯示上次存檔時間與完成題數、新增「存檔，下次再寫」按鈕、切換分頁查資料時立即存檔。三校區平面圖更新（本校幼兒園移到行政教學大樓最外側、校門確認；溫泉分校取消 B 棟、新增籃球場、出入口確認；射寮分校取消附屬建物、設施改為儲藏室、出入口確認），並可下載高解析 PNG／SVG 給 Canva 使用。' },
   { version: 'v1.1', date: '2026-12-01', desc: '第二關任務 A：原消防署互動影片無法使用，改為內嵌 YouTube 影片「遇到地震怎麼辦」(hf78j5Ph9vE)，並保留「在 YouTube 開啟影片」按鈕。' },
   { version: 'v1.0', date: '2026-11-30', desc: '初版：六關闖關（因材網 DP-3-1-B02 特訓＋截圖 → 消防署互動影片與居家防震小答人獎狀上傳 → 因材網專屬 e度防震教官提問與 AI 查證 → 「逃出吧！地震小尖兵」學習單（語音輸入、自動存檔、從未完成處繼續）→ 三校區校園踏查與場域危機分析（照片上傳雲端硬碟）→ Canva 逃生秘笈上傳作品畫廊與心得），PTC 帳號登入，教師主控台表格／清單／圖卡三檢視、校區篩選與截圖預覽。' }
 ];
@@ -715,9 +718,9 @@ const STAGES = [
   { n: 6, icon: '🎨', title: '逃生秘笈' }
 ];
 const CAMPUSES = [
-  { key: '本校', img: 'assets/plan_main.png', tip: '🏫 車城國小本校：第一集合點是<b>操場（田徑場）</b>。最終避難集合點請以老師公告為準。' },
-  { key: '溫泉分校', img: 'assets/plan_wenquan.png', tip: '♨️ 溫泉分校：第一集合點是<b>操場</b>。出入口與最終集合點請問老師。' },
-  { key: '射寮分校', img: 'assets/plan_sheliao.png', tip: '🌊 射寮分校：第一集合點是<b>操場</b>。出入口與最終集合點請問老師。' }
+  { key: '本校', file: 'plan_main', img: 'assets/plan_main.png', tip: '🏫 車城國小本校：第一集合點是<b>操場（田徑場）</b>，出入口是圖上藍色「門」的校門。最終避難集合點請以老師公告為準。' },
+  { key: '溫泉分校', file: 'plan_wenquan', img: 'assets/plan_wenquan.png', tip: '♨️ 溫泉分校：第一集合點是<b>操場</b>，出入口是圖上藍色「門」的位置。最終集合點請問老師。' },
+  { key: '射寮分校', file: 'plan_sheliao', img: 'assets/plan_sheliao.png', tip: '🌊 射寮分校：第一集合點是<b>操場</b>，出入口是圖上藍色「門」的位置。最終集合點請問老師。' }
 ];
 const ZONES = ['教室', '走廊／樓梯', '操場', '圖書室', '活動中心', '廁所', '自然教室', '電腦教室', '遊戲器材區', '其他'];
 const MAX_PHOTOS = 3;
@@ -1040,7 +1043,7 @@ function goStage(n) {
   viewStep = n;
   document.querySelectorAll('.stage').forEach(el => el.classList.add('hidden'));
   $('stage-' + n).classList.remove('hidden');
-  if (n === 4) { renderWorksheet(); setTimeout(() => jumpToFirstUnanswered(false), 350); }
+  if (n === 4) { renderWorksheet(); showWsLastSaved(); setTimeout(() => jumpToFirstUnanswered(false), 350); }
   if (n === 5) renderPatrol();
   if (n === 6) renderReflectPreview();
   if (n === 7) renderDone();
@@ -1061,6 +1064,8 @@ async function saveDraft(silent) {
     const res = await callGAS_POST({ action: 'saveProgress', account: currentStudent.account, step: currentStudent.step, xp: currentStudent.xp, fields: collectCurrentFields() });
     if (!res.ok) { setSaveStatus('⚠️ 存檔失敗', 'tag-red'); if (!silent) showToast(res.error || '存檔失敗', 'error'); return; }
     currentStudent = res.student;
+    if (wsAnswers) wsAnswers._updated = Date.now();
+    if (viewStep === 4) showWsLastSaved();
     setSaveStatus('☁️ 已存檔 ' + new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), 'tag-green');
     if (!silent) showToast('💾 已存檔', 'success');
   } catch (e) {
@@ -1310,10 +1315,6 @@ const WORKSHEET = [
           { x: 73, y: 38, t: '電視和玻璃櫃前' },
           { x: 49, y: 74, t: '沙發旁蹲低，用抱枕護頭' }
         ], ans: [4, 6], exp: '堅固的桌子下最好；沒有桌子時，在沙發旁蹲低用抱枕護頭。窗戶、玻璃、冰箱、電視櫃可能破裂或倒下，門口也不是安全的躲避處。' }
-    ] },
-  { sec: 'VR 地震體驗', page: '學習單 第 8 題',
-    items: [
-      { id: 'w8', type: 'text', q: '8. 請簡單說說利用 VR 體驗地震的感受', ph: '搖晃的時候我覺得……，我馬上……，我學到……', min: 20 }
     ] }
 ];
 let wsAnswers = {};
@@ -1366,7 +1367,7 @@ function wsItemHtml(it) {
       '<label class="opt"><input type="checkbox" name="ws_' + id + '" value="' + i + '"' + (arr.indexOf(i) >= 0 ? ' checked' : '') + ' onchange="wsMulti(\'' + id + '\')"> ' + escapeHtml(o) + '</label>').join('');
   } else if (it.type === 'spot') {
     const arr = Array.isArray(v) ? v : [];
-    body = '<div class="spot-wrap"><img src="' + escapeHtml(it.img) + '" alt="客廳的 VR 畫面">' +
+    body = '<div class="spot-wrap"><img src="' + escapeHtml(it.img) + '" alt="客廳的畫面">' +
       it.spots.map((s, i) => '<button type="button" class="spot' + (arr.indexOf(i) >= 0 ? ' on' : '') + '" id="spot_' + id + '_' + i + '" style="left:' + s.x + '%;top:' + s.y + '%" aria-label="' + (i + 1) + ' ' + escapeHtml(s.t) + '" onclick="wsSpot(\'' + id + '\',' + i + ')">' + (i + 1) + '</button>').join('') +
       '</div>' + it.spots.map((s, i) =>
       '<label class="opt"><input type="checkbox" name="ws_' + id + '" value="' + i + '"' + (arr.indexOf(i) >= 0 ? ' checked' : '') + ' onchange="wsMulti(\'' + id + '\')"> <b>' + (i + 1) + '.</b> ' + escapeHtml(s.t) + '</label>').join('');
@@ -1456,6 +1457,21 @@ function jumpToFirstUnanswered(manual) {
   if (idx > 0) showToast('📍 從「' + all[idx].q.slice(0, 12) + '…」繼續作答', '');
 }
 
+function showWsLastSaved() {
+  const el = $('wsLastSaved');
+  if (!el) return;
+  const all = wsItems(), done = all.filter(itemDone).length;
+  const t = Number((wsAnswers && wsAnswers._updated) || 0);
+  el.textContent = t
+    ? '📌 上次存檔：' + new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '，已完成 ' + done + ' / ' + all.length + ' 題，接著寫還沒完成的題目就好。'
+    : '📌 還沒開始寫，可以分好幾節課慢慢完成，系統會自動幫你存檔。';
+}
+async function saveAndPause() {
+  await saveDraft(true);
+  const all = wsItems(), done = all.filter(itemDone).length;
+  showToast('💾 已存檔！目前完成 ' + done + ' / ' + all.length + ' 題，下次登入會從這裡繼續。', 'success');
+  showWsLastSaved();
+}
 function finishStage4() {
   const left = wsItems().filter(it => !itemDone(it));
   if (left.length) {
@@ -1477,6 +1493,7 @@ function renderPatrol() {
       '<img src="' + c.img + '" alt="' + c.key + '平面圖" loading="lazy">' +
       '<div class="row between"><b>' + (currentCampus === c.key ? '✅ ' : '') + c.key + '</b>' +
       '<button class="btn btn-ghost btn-sm" onclick="openPlan(' + i + ')">🔍 放大</button></div>' +
+      planDownloadBtns(c) +
       '<button class="btn ' + (currentCampus === c.key ? 'btn-dark' : 'btn-ghost') + ' btn-sm" onclick="pickCampus(' + i + ')">' + (currentCampus === c.key ? '已選擇' : '選這個校區') + '</button>' +
     '</div>'
   ).join('');
@@ -1498,9 +1515,16 @@ function pickZone(i) {
   if (currentZone === '其他') $('zoneOther').focus();
   scheduleAutosave();
 }
+function planDownloadBtns(c) {
+  const base = '車城國小' + c.key + '_校園平面圖';
+  return '<div class="row-wrap">' +
+    '<a class="btn btn-ghost btn-sm" href="assets/' + c.file + '_hd.png" download="' + base + '_高解析.png">⬇️ 下載清晰 PNG</a>' +
+    '<a class="btn btn-ghost btn-sm" href="assets/' + c.file + '.svg" download="' + base + '.svg">⬇️ 下載 SVG</a>' +
+  '</div>';
+}
 function openPlan(i) {
   const c = CAMPUSES[i];
-  openModal({ title: '🗺️ ' + c.key + ' 校園平面圖', wide: true, html: '<img class="plan-big" src="' + c.img + '" alt="' + c.key + '平面圖"><div class="small muted mt-1">示意圖，標「待確認」的地方請以老師說明為準。</div>' });
+  openModal({ title: '🗺️ ' + c.key + ' 校園平面圖', wide: true, html: '<img class="plan-big" src="' + c.img + '" alt="' + c.key + '平面圖">' + planDownloadBtns(c) + '<div class="small muted mt-1">示意圖，標「待確認」的地方請以老師說明為準。要放進 Canva：下載「清晰 PNG」後，在 Canva 按「上傳」→「上傳檔案」；SVG 放大也不會模糊。</div>' });
 }
 function finishStage5() {
   if (!currentCampus) { showToast('請先選擇校區', 'error'); return; }
@@ -1608,6 +1632,9 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   if (!currentStudent) return;
   if (e.target.name === 'eduVerify' || e.target.id === 'canvaDone') scheduleAutosave();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && currentStudent) { clearTimeout(autosaveTimer); saveDraft(true); }
 });
 window.addEventListener('pagehide', () => {
   if (!currentStudent || !gasReady()) return;
@@ -1777,8 +1804,8 @@ function wsSummaryHtml(json, full) {
   const t = x => escapeHtml(Array.isArray(x) ? x.filter(Boolean).join('／') : (x || '—'));
   let html = '<div><span class="tag ' + (st.done === st.total ? 'tag-green' : '') + '">完成 ' + st.done + ' / ' + st.total + ' 題</span></div>';
   const rows = full
-    ? [['1. 地震原因', a.w1], ['2. 震度與規模', a.w2], ['3. 臺灣地震成因', a.w3], ['8. VR 體驗感受', a.w8]]
-    : [['2. 震度與規模', a.w2], ['8. VR 體驗感受', a.w8]];
+    ? [['1. 地震原因', a.w1], ['2. 震度與規模', a.w2], ['3. 臺灣地震成因', a.w3]]
+    : [['2. 震度與規模', a.w2]];
   html += rows.map(r => '<div class="small mt-1"><b>' + r[0] + '：</b><span class="pre">' + t(r[1]) + '</span></div>').join('');
   return html;
 }
