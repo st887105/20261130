@@ -391,12 +391,13 @@ img{max-width:100%}
       <div class="card stack">
         <div class="row-wrap"><span class="tag tag-blue">第二關</span><span class="tag">+100 XP</span></div>
         <div class="card-title">🐱 消防署防震闖關</div>
-        <p class="card-sub">跟著內政部消防署的麻吉貓學防震！先看互動影片「遇到地震怎麼辦」，再挑戰「居家防震小答人」6 題，拿到獎狀後截圖上傳。</p>
+        <p class="card-sub">跟著內政部消防署的麻吉貓學防震！先看影片「遇到地震怎麼辦」，再挑戰「居家防震小答人」6 題，拿到獎狀後截圖上傳。</p>
         <div class="grid-2">
           <div class="card card-tight stack">
             <div style="font-weight:700">🎬 任務 A：遇到地震怎麼辦</div>
-            <div class="small muted">輸入名字後按播放，跟著影片學「趴下、掩護、穩住」。</div>
-            <a class="btn btn-dark btn-sm" href="https://www.tfdp.com.tw/earthquake_video/index.html" target="_blank" rel="noopener">▶️ 開啟互動影片</a>
+            <div class="small muted">按播放看影片，跟著影片學「趴下、掩護、穩住」。</div>
+            <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/hf78j5Ph9vE?rel=0" title="遇到地震怎麼辦" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+            <a class="btn btn-dark btn-sm" href="https://www.youtube.com/watch?v=hf78j5Ph9vE" target="_blank" rel="noopener">▶️ 在 YouTube 開啟影片</a>
           </div>
           <div class="card card-tight stack">
             <div style="font-weight:700">🏅 任務 B：居家防震小答人</div>
@@ -405,7 +406,7 @@ img{max-width:100%}
           </div>
         </div>
         <div class="stack">
-          <label class="check"><input type="checkbox" class="chk chk-2"> <span>我看完了「遇到地震怎麼辦」互動影片</span></label>
+          <label class="check"><input type="checkbox" class="chk chk-2"> <span>我看完了「遇到地震怎麼辦」影片</span></label>
           <label class="check"><input type="checkbox" class="chk chk-2"> <span>我完成了「居家防震小答人」，拿到獎狀</span></label>
         </div>
         <div class="upload-box stack">
@@ -698,8 +699,9 @@ img{max-width:100%}
 /* ===================== 設定 ===================== */
 // ⚠️ 部署 GAS 後，把 Web App 網址貼在這裡（https://script.google.com/macros/s/……/exec）
 const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyV6O7Yt-Jw_CrSHjDHpBzwKUmq-RSHcTsFh_v_gD6Zxzx2qreUz1yDOjNlclZo1GmSvw/exec';
-const APP_VERSION = 'v1.0';
+const APP_VERSION = 'v1.1';
 const CHANGELOG = [
+  { version: 'v1.1', date: '2026-12-01', desc: '第二關任務 A：原消防署互動影片無法使用，改為內嵌 YouTube 影片「遇到地震怎麼辦」(hf78j5Ph9vE)，並保留「在 YouTube 開啟影片」按鈕。' },
   { version: 'v1.0', date: '2026-11-30', desc: '初版：六關闖關（因材網 DP-3-1-B02 特訓＋截圖 → 消防署互動影片與居家防震小答人獎狀上傳 → 因材網專屬 e度防震教官提問與 AI 查證 → 「逃出吧！地震小尖兵」學習單（語音輸入、自動存檔、從未完成處繼續）→ 三校區校園踏查與場域危機分析（照片上傳雲端硬碟）→ Canva 逃生秘笈上傳作品畫廊與心得），PTC 帳號登入，教師主控台表格／清單／圖卡三檢視、校區篩選與截圖預覽。' }
 ];
 const TOTAL_STEPS = 6;
