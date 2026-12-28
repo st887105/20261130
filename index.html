@@ -423,7 +423,7 @@ body{font-size:18px;line-height:1.75;overflow-wrap:anywhere}
   </div>
 </header>
 <div class="env-banner" id="envBanner"></div>
-<div class="err-banner hidden" id="errBanner">⚠️ 系統暫時無法連線，請確認網路後重新整理頁面。</div>
+<div class="err-banner hidden" id="errBanner">⏳ 系統現在比較忙，請等 10 秒再試一次。不用重新整理，寫過的內容都留在這台電腦。</div>
 
 <main class="main">
 <div class="wrap">
@@ -834,8 +834,9 @@ body{font-size:18px;line-height:1.75;overflow-wrap:anywhere}
 /* ===================== 設定 ===================== */
 // ⚠️ 部署 GAS 後，把 Web App 網址貼在這裡（https://script.google.com/macros/s/……/exec）
 const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyV6O7Yt-Jw_CrSHjDHpBzwKUmq-RSHcTsFh_v_gD6Zxzx2qreUz1yDOjNlclZo1GmSvw/exec';
-const APP_VERSION = 'v1.5';
+const APP_VERSION = 'v1.6';
 const CHANGELOG = [
+  { version: 'v1.6', date: '2026-12-28', desc: '全班同時使用更穩定：登入與存檔不再全班排隊等同一把鎖；系統忙碌時會自動重試，不用重新整理；自動存檔改為停下來 6～10 秒、內容有變才送，每個人時間錯開；沒送成功的內容與關卡進度會留在這台電腦並自動補傳，學生可以先往下闖；晚到的舊存檔不會蓋掉新的。' },
   { version: 'v1.5', date: '2026-12-25', desc: '版面統一：內文放大到 18px、最小 14px，手機標題完整顯示並多一排關卡進度；教師主控台改成「全班總表／看一題／看一位學生」，捲動時姓名固定，每一項作答都看得到全文。學習單的選擇、口訣與圈圖題都看得到答案。' },
   { version: 'v1.4', date: '2026-12-01', desc: '本校最終避難集合點確認：平面圖拿掉「待確認」，第五關校區提示改為指出紅色星星位置。' },
   { version: 'v1.3', date: '2026-12-01', desc: '平面圖再修正：本校附設幼兒園改在教學大樓最北端；溫泉分校 C 棟延伸併入原 B 棟位置並改名「教學大樓」，原教學大樓 A 改名「屏東教育創新基地」，籃球場移到出入口西方；圖片加版本參數避免讀到舊圖。' },
@@ -940,41 +941,71 @@ function hideConnectionError() { $('errBanner').classList.add('hidden'); }
 /* ===================== 智慧路由 ===================== */
 function gasReady() { return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(DEFAULT_GAS_URL); }
 
-function callGAS_JSONP(params, callback) {
-  if (!gasReady()) { callback(new Error('尚未設定 GAS 網址')); return; }
-  const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
-  const script = document.createElement('script');
-  let done = false;
-  const cleanup = () => { delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); };
-  const timer = setTimeout(() => { if (!done) { done = true; cleanup(); callback(new Error('連線逾時')); } }, 20000);
-  window[cbName] = function (data) {
-    if (done) return; done = true; clearTimeout(timer); cleanup(); hideConnectionError(); callback(null, data);
-  };
-  script.onerror = function () {
-    if (done) return; done = true; clearTimeout(timer); cleanup(); callback(new Error('JSONP 連線失敗'));
-  };
-  const qs = Object.entries(Object.assign({}, params, { callback: cbName }))
-    .map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
-  script.src = DEFAULT_GAS_URL + '?' + qs;
-  document.head.appendChild(script);
+/* 全班一起用時的連線規則（2026-12-28）
+ * 1. 系統忙碌或沒回應：自己等一小段「隨機」時間再試，全班不會又擠在同一秒。
+ * 2. 晚到的回覆照樣接住，不會丟錯誤。
+ * 3. 不把「鎖定逾時」這類原始訊息丟給學生看。 */
+const NET_WAITS = [[800, 2500], [2500, 6000], [5000, 10000], [8000, 15000]];
+const NET_TIMEOUT = 25000;
+const BUSY_MSG = '系統現在比較忙，請等 10 秒再按一次，不用重新整理。';
+function randBetween(a, b) { return a + Math.floor(Math.random() * (b - a)); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function netWait(n) { const w = NET_WAITS[Math.min(n, NET_WAITS.length) - 1]; return randBetween(w[0], w[1]); }
+function isBusyReply(res) {
+  return !!res && res.ok === false && (res.busy === true || /鎖定|逾時|lock|timed? ?out|timeout|server error|internal error|內部錯誤|伺服器錯誤|Service (Spreadsheets|error)/i.test(String(res.error || '')));
 }
 
-async function callGAS_POST(data) {
+function callGAS_JSONP(params, callback, opts) {
+  opts = opts || {};
+  if (!gasReady()) { callback(new Error('尚未設定 GAS 網址')); return; }
+  const tries = opts.tries || 3;
+  let done = false, n = 0;
+  const finish = (err, res) => { if (done) return; done = true; if (!err) hideConnectionError(); callback(err, res); };
+  const attempt = () => {
+    if (done) return;
+    n++;
+    const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+    const script = document.createElement('script');
+    let ended = false;
+    const end = () => { if (ended) return false; ended = true; clearTimeout(timer); if (script.parentNode) script.parentNode.removeChild(script); return true; };
+    const fail = why => {
+      if (!end() || done) return;
+      if (n >= tries) { finish(new Error(why)); return; }
+      if (opts.onRetry) opts.onRetry(n + 1);
+      setTimeout(attempt, netWait(n));
+    };
+    const timer = setTimeout(() => fail('連線逾時'), opts.timeout || NET_TIMEOUT);
+    // 逾時之後回覆才到也沒關係：這個函式留著接，還在等就直接用，不需要了就忽略
+    window[cbName] = function (data) { if (isBusyReply(data)) { fail('系統忙碌'); return; } end(); finish(null, data); };
+    setTimeout(() => { delete window[cbName]; }, 10 * 60 * 1000);
+    script.onerror = () => fail('JSONP 連線失敗');
+    script.onload = () => setTimeout(() => fail('回覆格式不對'), 0); // 正常回覆已先執行，這行不會有作用
+    const qs = Object.entries(Object.assign({}, params, { callback: cbName })).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+    script.src = DEFAULT_GAS_URL + '?' + qs;
+    document.head.appendChild(script);
+  };
+  attempt();
+}
+
+
+async function callGAS_POST(data, opts) {
+  opts = opts || {};
   if (!gasReady()) throw new Error('尚未設定 GAS 網址');
-  try {
-    const res = await fetch(DEFAULT_GAS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(data),
-      redirect: 'follow'
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const json = await res.json();
-    hideConnectionError();
-    return json;
-  } catch (err) {
-    showConnectionError();
-    throw new Error('POST 連線失敗，請確認網路或稍後再試');
+  const tries = opts.tries || 3;
+  for (let n = 1; ; n++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), opts.timeout || NET_TIMEOUT);
+    try {
+      const res = await fetch(DEFAULT_GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data), redirect: 'follow', signal: ctl.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (!isBusyReply(json)) { hideConnectionError(); return json; }
+    } catch (err) { /* 沒回應、斷線或回覆格式不對，往下重試 */ }
+    finally { clearTimeout(timer); }
+    if (n >= tries || (opts.stop && opts.stop())) throw new Error(BUSY_MSG);
+    if (opts.onRetry) opts.onRetry(n + 1);
+    await sleep(netWait(n));
+    if (opts.stop && opts.stop()) throw new Error(BUSY_MSG);
   }
 }
 
@@ -1041,7 +1072,7 @@ function openChangelog() {
 /* ===================== 啟動 ===================== */
 function loadConfig() {
   callGAS_JSONP({ action: 'getConfig' }, (err, res) => {
-    if (err || !res || !res.ok) { if (gasReady()) showConnectionError(); applyConfig(); return; }
+    if (err || !res || !res.ok) { applyConfig(); return; }
     Object.assign(config, res.config || {});
     applyConfig();
   });
@@ -1062,22 +1093,32 @@ function doLogin() {
   err.classList.add('hidden');
   if (!/^ptc[a-z0-9]+$/.test(account)) { err.textContent = '帳號必須是 ptc 開頭的學校帳號，例如 ptc12345'; err.classList.remove('hidden'); return; }
   if (!name) { err.textContent = '請輸入姓名'; err.classList.remove('hidden'); return; }
-  $('loginBtn').disabled = true;
+  const btn = $('loginBtn'), label = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = '⏳ 登入中，請等一下…';
   $('loginSkel').classList.remove('hidden');
   callGAS_JSONP({ action: 'login', account: account, name: name }, (e, res) => {
-    $('loginBtn').disabled = false;
+    btn.disabled = false;
+    btn.innerHTML = label;
     $('loginSkel').classList.add('hidden');
-    if (e) { showConnectionError(); err.textContent = '⚠️ 系統暫時無法連線，請確認網路後重新整理頁面。'; err.classList.remove('hidden'); return; }
+    if (e) { showConnectionError(); err.textContent = '⏳ ' + BUSY_MSG; err.classList.remove('hidden'); return; }
     if (!res.ok) { err.textContent = res.error || '登入失敗'; err.classList.remove('hidden'); return; }
     lsSet('eq_last_account', account);
     enterQuest(res.student);
     showToast('歡迎特攻隊員 ' + res.student.name + '！', 'success');
-  });
+  }, { tries: 5, timeout: 20000, onRetry: k => { btn.textContent = '⏳ 人比較多，自動再試第 ' + k + ' 次，不用重新整理…'; } });
 }
 
 const TEXT_FIELDS = ['learnNote', 'eduQuestion', 'eduAnswer', 'eduVerifyWhy', 'hazard', 'hidePlace', 'route', 'canvaTitle'];
 
-function logout() {
+function logout(force) {
+  if (force !== true && currentStudent && isDirty()) {
+    saveDraft(true);
+    openModal({ title: '還有內容沒上傳', html: '<p>你寫的內容已經存在這台電腦，正在上傳。等上面出現「☁️ 已存檔」再登出，換別台電腦才看得到。</p>',
+      actions: [{ label: '我等一下', cls: 'btn-primary' }, { label: '還是要登出', cls: 'btn-ghost', onClick: () => logout(true) }] });
+    return;
+  }
+  clearTimeout(autosaveTimer); clearTimeout(retryTimer); retryTimer = null; retryCount = 0; unsavedSince = 0; saveAgain = false; saveStop = true; lastSavedKey = '';
   currentStudent = null;
   $('viewQuest').classList.add('hidden');
   $('viewLogin').classList.remove('hidden');
@@ -1105,6 +1146,7 @@ function enterQuest(student) {
 }
 
 function fillFieldsFromStudent() {
+  const restoredDraft = applyPendingDraft(); // 有沒補傳的內容就先放回來
   const s = currentStudent;
   TEXT_FIELDS.forEach(k => $(k).value = s[k] || '');
   document.querySelectorAll('input[name="eduVerify"]').forEach(r => r.checked = (r.value === s.eduVerify));
@@ -1114,6 +1156,7 @@ function fillFieldsFromStudent() {
   if (z && ZONES.indexOf(z) < 0) { $('zoneOther').value = z; currentZone = '其他'; } else currentZone = z;
   currentCampus = s.campus || '';
   wsAnswers = parseWs(s.worksheet);
+  lastSavedKey = restoredDraft ? '' : fieldsKey(s.step, collectCurrentFields()); // 目前畫面＝試算表的內容
   mergeLocalDraft();
   wsRendered = false;
   [['learnNote', 'learnNoteCounter', 10], ['eduAnswer', 'eduAnswerCounter', 20], ['eduVerifyWhy', 'eduVerifyCounter', 8], ['hazard', 'hazardCounter', 10], ['hidePlace', 'hideCounter', 8], ['route', 'routeCounter', 10]]
@@ -1188,56 +1231,133 @@ function goStage(n) {
   if (n !== 4) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ===================== 存檔 ===================== */
-let saving = false, saveAgain = false;
-async function saveDraft(silent) {
-  if (!currentStudent) return;
-  backupLocal();
-  if (saving) { saveAgain = true; return; }
-  saving = true;
-  setSaveStatus('⏳ 存檔中…', '');
-  try {
-    const res = await callGAS_POST({ action: 'saveProgress', account: currentStudent.account, step: currentStudent.step, xp: currentStudent.xp, fields: collectCurrentFields() });
-    if (!res.ok) { setSaveStatus('⚠️ 存檔失敗', 'tag-red'); if (!silent) showToast(res.error || '存檔失敗', 'error'); return; }
-    currentStudent = res.student;
-    if (wsAnswers) wsAnswers._updated = Date.now();
-    if (viewStep === 4) showWsLastSaved();
-    setSaveStatus('☁️ 已存檔 ' + new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), 'tag-green');
-    if (!silent) showToast('💾 已存檔', 'success');
-  } catch (e) {
-    setSaveStatus('⚠️ 網路不穩，已先存在這台電腦', 'tag-red');
-    if (!silent) showToast('⚠️ 存檔失敗，內容已先暫存在這台電腦', 'error');
-  } finally {
-    saving = false;
-    if (saveAgain) { saveAgain = false; saveDraft(true); }
+/* ===================== 存檔 =====================
+ * 每次只送一筆；內容有變才送；沒送成功會留在這台電腦並自動補傳。
+ * sid + seq 是存檔順序號碼，後端用來擋掉晚到的舊存檔。 */
+const SAVE_SID = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+let saveSeq = 0, savedSeq = 0;                            // 送出的號碼／最後一次確定存好的號碼
+let saving = null, saveAgain = false, saveStop = false;   // saving：進行中的那一筆（Promise）
+let lastSavedKey = '';                                    // 最後一次確定存進試算表的內容
+let retryTimer = null, retryCount = 0;
+
+/* 比對內容有沒有變：空白的項目和更新時間不算 */
+function tidyValue(v) {
+  if (typeof v === 'string' && /^[\[{]/.test(v)) { try { v = JSON.parse(v); } catch (e) { return v; } }
+  if (Array.isArray(v)) { const a = v.map(tidyValue).filter(x => x !== ''); return a.length ? a : ''; }
+  if (v && typeof v === 'object') {
+    const t = {};
+    Object.keys(v).sort().forEach(k => { if (k === '_updated') return; const x = tidyValue(v[k]); if (x !== '') t[k] = x; });
+    return Object.keys(t).length ? t : '';
   }
+  return v === null || v === undefined ? '' : v;
+}
+function fieldsKey(step, f) { return step + '|' + JSON.stringify(tidyValue(f)); }
+function isDirty() { return !!currentStudent && fieldsKey(currentStudent.step, collectCurrentFields()) !== lastSavedKey; }
+
+/* 換成後端回傳的學生資料；剛剛先在這台電腦往下闖的進度，不要被較早的回覆拉回去 */
+function adoptStudent(s) {
+  const was = currentStudent;
+  currentStudent = s;
+  if (was && was.account === s.account) {
+    s.step = Math.max(s.step, was.step);
+    s.xp = Math.max(s.xp, was.xp || 0);
+    s.completed = s.step > TOTAL_STEPS;
+  }
+}
+function loginParams(me) { return { action: 'login', account: me.account, name: me.name }; }
+/* 送出一筆存檔。回傳後端的回覆；系統忙碌或沒回應時丟出錯誤。 */
+async function sendSave(step, xp, opts) {
+  const me = currentStudent, fields = collectCurrentFields();
+  const payload = { action: 'saveProgress', account: me.account, step: step, xp: xp, sid: SAVE_SID, seq: ++saveSeq, fields: fields };
+  let res = await callGAS_POST(payload, opts);
+  if (!res.ok && (res.noRow || /^找不到(這個帳號|這個班級座號|學員)/.test(res.error || ''))) { // 試算表裡沒有這一列：補登入一次再存
+    const r = await new Promise(ok => callGAS_JSONP(loginParams(me), (e, x) => ok(e ? null : x)));
+    if (r && r.ok) { payload.seq = ++saveSeq; res = await callGAS_POST(payload, opts); }
+  }
+  if (res.ok && !res.stale && payload.seq > savedSeq && currentStudent && currentStudent.account === me.account) {
+    savedSeq = payload.seq;
+    adoptStudent(res.student);
+    lastSavedKey = fieldsKey(step, fields);
+    retryCount = 0; clearTimeout(retryTimer); retryTimer = null;
+    unsavedSince = 0;
+    backupLocal();
+    if (typeof afterSaved === 'function') afterSaved();
+  }
+  return res;
+}
+function savedLabel() { return '☁️ 已存檔 ' + new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }); }
+
+/* 沒存成功：內容留在這台電腦，隔一段隨機時間自動補傳 */
+function scheduleRetry() {
+  backupLocal();
+  setSaveStatus('💾 已先存在這台電腦，等一下會自動補傳', 'tag-gold');
+  clearTimeout(retryTimer);
+  const base = Math.min(60000, 12000 * Math.pow(1.5, retryCount++));
+  retryTimer = setTimeout(() => { retryTimer = null; saveDraft(true); }, randBetween(base, base * 1.8));
 }
 
+async function saveDraft(silent) {
+  if (!currentStudent) return;
+  clearTimeout(autosaveTimer);
+  if (saving) { backupLocal(); saveAgain = true; return; }
+  if (!isDirty()) { setSaveStatus(savedLabel(), 'tag-green'); if (!silent) showToast('💾 已存檔', 'success'); return; }
+  backupLocal();
+  setSaveStatus('⏳ 存檔中…', '');
+  saveStop = false;
+  let failed = false;
+  saving = (async () => {
+    try {
+      const res = await sendSave(currentStudent.step, currentStudent.xp, { tries: 3, stop: () => saveStop });
+      if (!currentStudent) return;
+      if (!res.ok) { setSaveStatus('⚠️ 存檔失敗', 'tag-red'); if (!silent) showToast(res.error || '存檔失敗', 'error'); return; }
+      setSaveStatus(savedLabel(), 'tag-green');
+      renderPassport();
+      if (!silent) showToast('💾 已存檔', 'success');
+    } catch (e) {
+      if (!currentStudent || saveStop) return;
+      failed = true;
+      scheduleRetry();
+      if (!silent) showToast('💾 系統比較忙，內容已先存在這台電腦，會自動補傳', 'success');
+    }
+  })();
+  await saving;
+  saving = null;
+  if (saveAgain) { saveAgain = false; if (!failed && currentStudent && isDirty()) scheduleAutosave(); }
+}
 async function saveStepAndGo(nextStep) {
-  const isNew = nextStep > currentStudent.step;
-  const payload = {
-    action: 'saveProgress',
-    account: currentStudent.account,
-    step: Math.max(currentStudent.step, nextStep),
-    xp: Math.max(currentStudent.xp || 0, xpForStep(nextStep)),
-    fields: collectCurrentFields()
-  };
-  const btns = document.querySelectorAll('.stage:not(.hidden) .btn-primary, #reflectSubmitBtn');
-  btns.forEach(b => b.disabled = true);
+  const me = currentStudent;
+  const isNew = nextStep > me.step;
+  const step = Math.max(me.step, nextStep), xp = Math.max(me.xp || 0, xpForStep(nextStep));
+  const btns = [...document.querySelectorAll('.stage:not(.hidden) .btn-primary, #reflectSubmitBtn')].filter(b => !b.disabled);
+  const labels = btns.map(b => b.innerHTML);
+  let locked = true;
+  const unlock = () => { if (!locked) return; locked = false; btns.forEach((b, i) => { b.disabled = false; b.innerHTML = labels[i]; }); };
+  btns.forEach(b => { b.disabled = true; b.textContent = '⏳ 存檔中，請等一下…'; });
+  setSaveStatus('⏳ 存檔中…', '');
+  clearTimeout(autosaveTimer); clearTimeout(retryTimer); retryTimer = null;
+  backupLocal();
   try {
-    const res = await callGAS_POST(payload);
-    if (!res.ok) { showToast(res.error || '存檔失敗', 'error'); return false; }
-    currentStudent = res.student;
+    if (saving) { saveStop = true; saveAgain = false; await Promise.race([saving, sleep(8000)]); }
+    let synced = true;
+    try {
+      const res = await sendSave(step, xp, { tries: 2, timeout: 15000 });
+      if (!res.ok) { setSaveStatus('⚠️ 存檔失敗', 'tag-red'); showToast(res.error || '存檔失敗', 'error'); return false; }
+    } catch (e) { synced = false; }
+    if (!currentStudent || currentStudent.account !== me.account) return false;
+    if (synced) setSaveStatus(savedLabel(), 'tag-green');
+    else { // 系統忙碌：先讓學生往下闖，進度和內容留在這台電腦，背景自動補傳
+      currentStudent.step = step; currentStudent.xp = xp; currentStudent.completed = step > TOTAL_STEPS;
+      scheduleRetry();
+      showToast('💾 系統比較忙，先讓你往下闖。內容會自動補傳，請不要關掉網頁', 'success');
+    }
     if (isNew) showToast('🎉 過關！+' + XP_PER_STEP + ' XP', 'xp');
+    unlock();
     goStage(Math.min(nextStep, TOTAL_STEPS + 1));
     return true;
-  } catch (e) {
-    showToast('⚠️ 存檔失敗，請稍後再試', 'error');
-    return false;
-  } finally {
-    btns.forEach(b => b.disabled = false);
-  }
+  } finally { unlock(); }
 }
+function afterSaved() { if (wsAnswers) wsAnswers._updated = Date.now(); if (viewStep === 4) showWsLastSaved(); }
+
 
 function updateCounter(inputId, counterId, min) {
   const c = $(counterId);
@@ -1361,10 +1481,10 @@ async function onFileChosen() {
   try {
     const dataUrl = await compressImage(file, 1600, 0.82);
     $(k.status).textContent = '⏳ 上傳中，請不要關閉頁面…';
-    const res = await callGAS_POST({ action: 'uploadImage', account: currentStudent.account, kind: kind, dataUrl: dataUrl });
+    const res = await callGAS_POST({ action: 'uploadImage', account: currentStudent.account, kind: kind, dataUrl: dataUrl }, { tries: 1, timeout: 120000 });
     if (!res.ok) { showToast(res.error || '上傳失敗', 'error'); $(k.status).textContent = '⚠️ 上傳失敗，請再試一次'; return; }
     localPreviews[res.fileId] = dataUrl;
-    currentStudent = res.student;
+    adoptStudent(res.student);
     showToast('📷 ' + k.label + '上傳成功！', 'success');
     if (res.share === 'private') showToast('提醒：學校雲端不允許公開分享，老師仍看得到檔案', '');
   } catch (e) {
@@ -1379,9 +1499,9 @@ async function onFileChosen() {
 async function removePhoto(id) {
   if (!currentStudent || uploading) return;
   try {
-    const res = await callGAS_POST({ action: 'removePhoto', account: currentStudent.account, fileId: id });
+    const res = await callGAS_POST({ action: 'removePhoto', account: currentStudent.account, fileId: id }, { tries: 1, timeout: 60000 });
     if (!res.ok) { showToast(res.error || '刪除失敗', 'error'); return; }
-    currentStudent = res.student;
+    adoptStudent(res.student);
     showToast('已刪除這張照片', 'success');
     renderShots();
   } catch (e) { showToast('⚠️ 刪除失敗', 'error'); }
@@ -1726,13 +1846,41 @@ function renderDone() {
 }
 
 /* ===================== 自動存檔 / 本機備份 ===================== */
-let autosaveTimer = null;
+let autosaveTimer = null, unsavedSince = 0;
+/* 每打一個字都會先存在這台電腦；停下來 6～10 秒才送到試算表，每個人的時間隨機錯開。
+ * 一直沒停下來時，最多 45 秒送一次。 */
 function scheduleAutosave() {
   if (!currentStudent) return;
   backupLocal();
+  if (!isDirty()) return;
+  if (retryTimer) return; // 已經排好補傳
   setSaveStatus('✏️ 編輯中…', '');
+  if (!unsavedSince) unsavedSince = Date.now();
   clearTimeout(autosaveTimer);
-  autosaveTimer = setTimeout(() => saveDraft(true), 2500);
+  const wait = Date.now() - unsavedSince > 45000 ? 300 : randBetween(6000, 10000);
+  autosaveTimer = setTimeout(() => saveDraft(true), wait);
+}
+/* 本機備份多記：全部欄位、關卡進度、是不是還沒上傳 */
+function draftExtra() {
+  const all = collectCurrentFields();
+  return { all: all, step: currentStudent.step, xp: currentStudent.xp || 0, pending: fieldsKey(currentStudent.step, all) !== lastSavedKey };
+}
+/* 上次有沒補傳成功的內容，而且比試算表新：先放回學生資料，再填進畫面 */
+function applyPendingDraft() {
+  let d = null;
+  try { d = JSON.parse(lsGet(draftKey()) || 'null'); } catch (e) {}
+  if (!d || d.pending !== true || !d.all) return false;
+  const s = currentStudent;
+  const cloudTime = Date.parse(String(s.updatedAt || '').replace(' ', 'T') + '+08:00') || 0;
+  if (!(d.t > cloudTime)) return false;
+  let n = 0;
+  Object.keys(d.all).forEach(k => {
+    if (tidyValue(d.all[k]) === '' || JSON.stringify(tidyValue(d.all[k])) === JSON.stringify(tidyValue(s[k]))) return;
+    s[k] = d.all[k]; n++;
+  });
+  if (d.step > s.step) { s.step = Math.min(TOTAL_STEPS + 1, d.step); s.xp = Math.max(s.xp || 0, xpForStep(s.step)); s.completed = s.step > TOTAL_STEPS; n++; }
+  if (n) { showToast('💡 已找回這台電腦上還沒上傳的內容', 'success'); setTimeout(() => saveDraft(true), randBetween(800, 3000)); }
+  return n > 0;
 }
 function setSaveStatus(text, cls) {
   [$('wsSaveTag'), $('saveStatus')].forEach(el => { if (el) { el.textContent = text; el.className = 'tag ' + (cls || ''); } });
@@ -1743,7 +1891,7 @@ function backupLocal() {
   const f = { ws: wsAnswers, t: Date.now() };
   TEXT_FIELDS.forEach(k => f[k] = $(k).value);
   REFLECT_QS.forEach(r => { const el = $('in_' + r.key); if (el) f[r.key] = el.value; });
-  lsSet(draftKey(), JSON.stringify(f));
+  lsSet(draftKey(), JSON.stringify(Object.assign(f, draftExtra())));
 }
 function mergeLocalDraft() {
   let d = null;
@@ -1759,7 +1907,7 @@ function mergeLocalDraft() {
     const len = x => Array.isArray(x) ? x.map(y => String(y)).join('').length : String(x === undefined ? '' : x).length;
     if (b === undefined || len(a) > len(b)) { wsAnswers[k] = a; restored++; }
   });
-  if (restored) { showToast('💡 已找回這台電腦上還沒上傳的內容', 'success'); setTimeout(() => saveDraft(true), 800); }
+  if (restored) { showToast('💡 已找回這台電腦上還沒上傳的內容', 'success'); setTimeout(() => saveDraft(true), randBetween(800, 3000)); }
 }
 document.addEventListener('input', e => {
   if (!currentStudent) return;
@@ -1770,13 +1918,19 @@ document.addEventListener('change', e => {
   if (e.target.name === 'eduVerify' || e.target.id === 'canvaDone') scheduleAutosave();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && currentStudent) { clearTimeout(autosaveTimer); saveDraft(true); }
+  if (document.visibilityState !== 'hidden' || !currentStudent) return;
+  backupLocal();
+  if (!isDirty() || retryTimer) return;
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => saveDraft(true), randBetween(0, 4000)); // 全班一起切換分頁時錯開
 });
+window.addEventListener('online', () => { if (currentStudent && isDirty()) scheduleRetry(); });
 window.addEventListener('pagehide', () => {
   if (!currentStudent || !gasReady()) return;
   backupLocal();
+  if (!isDirty()) return; // 沒有新內容就不用再送
   try {
-    const body = JSON.stringify({ action: 'saveProgress', account: currentStudent.account, step: currentStudent.step, xp: currentStudent.xp, fields: collectCurrentFields() });
+    const body = JSON.stringify({ action: 'saveProgress', account: currentStudent.account, step: currentStudent.step, xp: currentStudent.xp, sid: SAVE_SID, seq: ++saveSeq, fields: collectCurrentFields() });
     navigator.sendBeacon(DEFAULT_GAS_URL, new Blob([body], { type: 'text/plain' }));
   } catch (e) {}
 });
@@ -1854,7 +2008,7 @@ function openTeacherLogin() {
 function loadStudents(fromLogin) {
   if (!fromLogin) $('teacherBox').innerHTML = '<div class="card"><div class="skel skel-lg"></div><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div>';
   callGAS_JSONP({ action: 'getStudents', pwd: teacherPwd }, (err, res) => {
-    if (err) { showConnectionError(); if (fromLogin && $('tErr')) { $('tErr').textContent = '⚠️ 無法連線'; $('tErr').classList.remove('hidden'); } return; }
+    if (err) { showConnectionError(); if (fromLogin && $('tErr')) { $('tErr').textContent = '⏳ ' + BUSY_MSG; $('tErr').classList.remove('hidden'); } return; }
     if (!res.ok) {
       if (fromLogin && $('tErr')) { $('tErr').textContent = res.error || '密碼錯誤'; $('tErr').classList.remove('hidden'); }
       else showToast(res.error || '讀取失敗', 'error');
