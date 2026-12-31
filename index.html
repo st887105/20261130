@@ -405,6 +405,42 @@ body{font-size:18px;line-height:1.75;overflow-wrap:anywhere}
   .cc-tools{width:100%}.cc-tools .select,.cc-tools .btn{flex:1 1 40%;width:auto!important;min-width:0}
 }
 </style>
+<style>
+/* 檢查重點 v1.0 */
+.ck-red{--ck:#c81e1e;--ck-bg:#fee2e2}.ck-purple{--ck:#6d28d9;--ck-bg:#ede9fe}.ck-orange{--ck:#c2410c;--ck-bg:#ffedd5}.ck-blue{--ck:#1d4ed8;--ck-bg:#dbeafe}.ck-amber{--ck:#92400e;--ck-bg:#fef3c7}.ck-slate{--ck:#475569;--ck-bg:#f1f5f9}.ck-green{--ck:#15803d;--ck-bg:#dcfce7}
+.ck-wrap{font-size:17px;line-height:1.65;color:#1e293b;margin-top:12px}
+.ck-wrap button{font:inherit;cursor:pointer}
+.ck-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:12px}
+.ck-bar .ck-note{flex:1 1 260px}
+.ck-btn{flex:none;width:auto;min-height:48px;padding:8px 18px;border-radius:12px;border:2px solid #cbd5e1;background:#fff;color:#334155;font-weight:700}
+.ck-btn.go{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.ck-btn.sm{min-height:44px;padding:4px 14px;border-width:1px;font-size:16px}
+.ck-btn:disabled{opacity:.55;cursor:default}
+.ck-note{font-size:16px;font-weight:400;color:#475569}
+.ck-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ck-chip{min-height:44px;padding:4px 14px;border-radius:999px;border:2px solid var(--ck);background:#fff;color:var(--ck);font-weight:700;font-size:16px}
+.ck-chip b{font-size:18px}.ck-chip.on{background:var(--ck);color:#fff}
+.ck-h{font-size:20px;font-weight:700;margin:18px 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ck-grid{display:grid;gap:12px}
+@media (min-width:1500px){.ck-grid{grid-template-columns:1fr 1fr}}
+.ck-card{display:grid;grid-template-columns:170px minmax(0,1fr);background:#fff;border:1px solid #cbd5e1;border-left:7px solid var(--ck);border-radius:14px;margin:0;text-align:left}
+.ck-card.one{display:block}
+.ck-name{background:var(--ck-bg);padding:12px;border-radius:0 0 0 7px}
+.ck-name-in{position:sticky;top:calc(var(--ck-top,0px) + 12px);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.ck-who{font-weight:700;font-size:20px;line-height:1.35}.ck-sub,.ck-time{font-size:15px;color:#475569;word-break:break-all}
+.ck-main{padding:12px 16px;min-width:0;overflow-wrap:anywhere}
+.ck-tag{display:inline-block;background:var(--ck-bg);color:var(--ck);border-radius:999px;padding:2px 12px;margin:0 6px 6px 0;font-weight:700;font-size:15px}
+.ck-points{margin:4px 0 0;padding-left:1.3em;list-style:disc}.ck-points li{margin:3px 0}
+.ck-todo{margin-top:8px;background:#fef3c7;border-radius:10px;padding:8px 12px}.ck-todo b{color:#92400e;margin-right:10px}
+.ck-src{margin-top:2px;font-weight:700;font-size:16px;color:#475569}.ck-src.hand{color:#15803d}
+.ck-stale{color:#92400e;font-weight:700}
+.ck-more{margin-top:10px;border-top:1px dashed #cbd5e1;padding-top:6px;color:#475569}.ck-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.ck-names{display:flex;flex-wrap:wrap;gap:8px}.ck-mini{min-height:44px;padding:4px 16px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#1e293b;font-weight:700}
+.ck-empty{padding:20px;text-align:center;color:#475569;background:#fff;border-radius:14px}
+@media (max-width:760px){.ck-card{grid-template-columns:minmax(0,1fr)}.ck-name{border-radius:0 7px 0 0;padding:8px 12px;position:sticky;top:var(--ck-top,0px);z-index:2}.ck-name-in{position:static;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px}.ck-name-in .ck-btn{margin-left:auto}.ck-main{padding:10px 14px}}
+.cc-seg{grid-template-columns:repeat(4,1fr);max-width:640px;flex-basis:460px}
+@media (max-width:760px){.cc-seg{grid-template-columns:1fr 1fr;flex-basis:100%}}
+</style>
 </head>
 <body>
 
@@ -419,7 +455,7 @@ body{font-size:18px;line-height:1.75;overflow-wrap:anywhere}
       <div class="brand-title">校園防震特攻隊：製作我們的專屬逃生秘笈</div>
     </div>
     <span class="user-chip only-desktop hidden" id="userChip"></span>
-    <button class="version-badge" id="versionBadge" onclick="openChangelog()">v1.5</button>
+    <span class="version-badge" id="versionBadge">v1.7</span>
   </div>
 </header>
 <div class="env-banner" id="envBanner"></div>
@@ -834,16 +870,7 @@ body{font-size:18px;line-height:1.75;overflow-wrap:anywhere}
 /* ===================== 設定 ===================== */
 // ⚠️ 部署 GAS 後，把 Web App 網址貼在這裡（https://script.google.com/macros/s/……/exec）
 const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyV6O7Yt-Jw_CrSHjDHpBzwKUmq-RSHcTsFh_v_gD6Zxzx2qreUz1yDOjNlclZo1GmSvw/exec';
-const APP_VERSION = 'v1.6';
-const CHANGELOG = [
-  { version: 'v1.6', date: '2026-12-28', desc: '全班同時使用更穩定：登入與存檔不再全班排隊等同一把鎖；系統忙碌時會自動重試，不用重新整理；自動存檔改為停下來 6～10 秒、內容有變才送，每個人時間錯開；沒送成功的內容與關卡進度會留在這台電腦並自動補傳，學生可以先往下闖；晚到的舊存檔不會蓋掉新的。' },
-  { version: 'v1.5', date: '2026-12-25', desc: '版面統一：內文放大到 18px、最小 14px，手機標題完整顯示並多一排關卡進度；教師主控台改成「全班總表／看一題／看一位學生」，捲動時姓名固定，每一項作答都看得到全文。學習單的選擇、口訣與圈圖題都看得到答案。' },
-  { version: 'v1.4', date: '2026-12-01', desc: '本校最終避難集合點確認：平面圖拿掉「待確認」，第五關校區提示改為指出紅色星星位置。' },
-  { version: 'v1.3', date: '2026-12-01', desc: '平面圖再修正：本校附設幼兒園改在教學大樓最北端；溫泉分校 C 棟延伸併入原 B 棟位置並改名「教學大樓」，原教學大樓 A 改名「屏東教育創新基地」，籃球場移到出入口西方；圖片加版本參數避免讀到舊圖。' },
-  { version: 'v1.2', date: '2026-12-01', desc: '第四關取消第 8 題 VR 體驗；學習單可分次完成：顯示上次存檔時間與完成題數、新增「存檔，下次再寫」按鈕、切換分頁查資料時立即存檔。三校區平面圖更新（本校幼兒園移到行政教學大樓最外側、校門確認；溫泉分校取消 B 棟、新增籃球場、出入口確認；射寮分校取消附屬建物、設施改為儲藏室、出入口確認），並可下載高解析 PNG／SVG 給 Canva 使用。' },
-  { version: 'v1.1', date: '2026-12-01', desc: '第二關任務 A：原消防署互動影片無法使用，改為內嵌 YouTube 影片「遇到地震怎麼辦」(hf78j5Ph9vE)，並保留「在 YouTube 開啟影片」按鈕。' },
-  { version: 'v1.0', date: '2026-11-30', desc: '初版：六關闖關（因材網 DP-3-1-B02 特訓＋截圖 → 消防署互動影片與居家防震小答人獎狀上傳 → 因材網專屬 e度防震教官提問與 AI 查證 → 「逃出吧！地震小尖兵」學習單（語音輸入、自動存檔、從未完成處繼續）→ 三校區校園踏查與場域危機分析（照片上傳雲端硬碟）→ Canva 逃生秘笈上傳作品畫廊與心得），PTC 帳號登入，教師主控台表格／清單／圖卡三檢視、校區篩選與截圖預覽。' }
-];
+const APP_VERSION = 'v1.7'; // 更新紀錄在 CHANGELOG.md
 const TOTAL_STEPS = 6;
 const XP_PER_STEP = 100;
 const STAGES = [
@@ -1060,13 +1087,6 @@ function renderVersion() {
     b.className = 'env-banner dev';
     b.textContent = '🧪 目前為本機／預覽環境（' + APP_VERSION + '）';
   }
-}
-function openChangelog() {
-  const html = CHANGELOG.map((c, i) =>
-    '<div class="field-block"><div class="row-wrap"><b>' + escapeHtml(c.version) + '</b><span class="small muted">' + escapeHtml(c.date) + '</span>' +
-    (i === 0 ? '<span class="tag tag-red">最新</span>' : '') + '</div><div class="small mt-1">' + escapeHtml(c.desc) + '</div></div>'
-  ).join('');
-  openModal({ title: '📜 更新紀錄', html: html });
 }
 
 /* ===================== 啟動 ===================== */
@@ -2008,13 +2028,14 @@ function openTeacherLogin() {
 function loadStudents(fromLogin) {
   if (!fromLogin) $('teacherBox').innerHTML = '<div class="card"><div class="skel skel-lg"></div><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div>';
   callGAS_JSONP({ action: 'getStudents', pwd: teacherPwd }, (err, res) => {
-    if (err) { showConnectionError(); if (fromLogin && $('tErr')) { $('tErr').textContent = '⏳ ' + BUSY_MSG; $('tErr').classList.remove('hidden'); } return; }
+    if (err) { showConnectionError(); if (fromLogin && $('tErr')) { $('tErr').textContent = '⏳ ' + BUSY_MSG; $('tErr').classList.remove('hidden'); } else if (allStudents.length) { CK.failed(); renderStudents(); } return; }
     if (!res.ok) {
       if (fromLogin && $('tErr')) { $('tErr').textContent = res.error || '密碼錯誤'; $('tErr').classList.remove('hidden'); }
       else showToast(res.error || '讀取失敗', 'error');
       return;
     }
     if (fromLogin) closeModal();
+    CK.setData(res.data || [], res);
     allStudents = (res.data || []).sort((a, b) => (b.xp - a.xp) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
     $('viewLogin').classList.add('hidden');
     $('viewQuest').classList.add('hidden');
@@ -2248,13 +2269,364 @@ const CC_ITEMS=[{g:ccS[0],key:'kpShot',label:'因材網完成截圖',type:'photo
  {g:ccS[5],key:'canvaTitle',label:'逃生秘笈作品名稱'},{g:ccS[5],key:'canvaDone',label:'已上傳作品畫廊',type:'check'},...REFLECT_QS.map((r,i)=>({g:ccS[5],key:r.key,label:'心得'+'一二三'[i]+'｜'+r.q}))];
 </script>
 <script>
+/* ===== 檢查重點 v1.0（2026-12-31）｜各站共用，每站的設定寫在 CK.init({...}) =====
+   規則在瀏覽器用最新作答即時算，不寫回試算表、不用 AI、不用金鑰。
+   有標準答案的提醒放在試算表「檢查規則」分頁，要教師密碼才讀得到，這個檔案裡不放答案。 */
+const CK = (function () {
+  const esc = v => String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const CATS = [
+    { key: '沒用心寫', ico: '🔴', cls: 'ck-red' }, { key: '整段貼 AI', ico: '🟣', cls: 'ck-purple' }, { key: '內容要修正', ico: '🟠', cls: 'ck-orange' },
+    { key: '還沒寫完', ico: '🔵', cls: 'ck-blue' }, { key: '帳號要處理', ico: '🔑', cls: 'ck-amber' }, { key: '還沒開始寫', ico: '⚪', cls: 'ck-slate' },
+    { key: '寫完待看', ico: '👀', cls: 'ck-green' }, { key: '寫得完整', ico: '🟢', cls: 'ck-green' }
+  ];
+  const EDITED = { key: '檢查後改過', ico: '✏️', cls: 'ck-amber' };
+  const cat = k => CATS.concat(EDITED).find(c => c.key === k) || { key: k, ico: '🏷️', cls: 'ck-slate' };
+  let C = null, items = [], all = [], reviews = {}, req = null, sheetRules = {}, filter = '', loadedAt = '', before = {}, rechecking = false, copyIdx = {};
+
+  /* ---------- 時間 ---------- */
+  function timeKey(t) { // 「2026-12-30 9:08」「2026/12/30 09:08」視為同一時間；只有日期也可以
+    const m = String(t || '').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})(?:\D+(\d{1,2}):(\d{2}))?/);
+    return m ? m.slice(1).map(x => String(x || '0').padStart(2, '0')).join('') : '';
+  }
+  function shortTime(t) {
+    const k = timeKey(t), n = new Date(), p = x => String(x).padStart(2, '0');
+    if (!k) return '';
+    const hm = /:/.test(String(t)) ? ' ' + k.slice(8, 10) + ':' + k.slice(10, 12) : '';
+    return (k.slice(0, 8) === '' + n.getFullYear() + p(n.getMonth() + 1) + p(n.getDate()) ? '今天' : Number(k.slice(4, 6)) + '/' + Number(k.slice(6, 8))) + hm;
+  }
+
+  /* ---------- 通用規則 ---------- */
+  const EMPTY_WORDS = /^(不知道|不會|不想|隨便|沒|沒有|無|不要|好|要|對|都可以|都好|哈+|嗯+|喔+)[。.!！?？~～]*$/;
+  const sq = v => String(v === undefined || v === null ? '' : v).replace(/\s+/g, '');
+  const brief = v => { const t = sq(v); return '「' + (t.length > 12 ? t.slice(0, 12) + '…' : t) + '」'; };
+  const RE_ZH = /[\u4E00-\u9FFF]/g, RE_BPMF = /[\u3105-\u312F\u02CA\u02C7\u02CB\u02D9]/g;
+  function isFiller(v) { // 只有注音、只有數字符號、同一字連打、沒有中文的英數字串、中文裡夾亂打的字
+    const s = sq(v);
+    if (!s) return false;
+    const zh = (s.match(RE_ZH) || []).length, bp = (s.match(RE_BPMF) || []).length;
+    if (!zh) {
+      if (/^(AI|Canva|Gemini|NASA|PPT|Google|YouTube|OK)$/i.test(s) || /^https?:\/\//i.test(s)) return false;
+      return bp > 0 || /^[\d\W_]+$/.test(s) || /^[\x21-\x7E]+$/.test(s);
+    }
+    if (/([\u4E00-\u9FFF])\1{4,}/.test(s) || /([^\u4E00-\u9FFF])\1{11,}/.test(s)) return true;
+    if (zh < 6 && /(.)\1{5,}/.test(s)) return true;
+    if (bp >= 3 && bp / s.length >= 0.25) return true;
+    return (s.match(/[A-Za-z0-9;]{7,}/g) || []).some(w => /[a-z]\d+[a-z]/i.test(w) && /\d[a-z]+\d/i.test(w));
+  }
+  function isShortJunk(v) { // 名稱、組別、姓名這種短欄位：數字、英文、一個字都可以，只抓明顯亂打的
+    const s = sq(v);
+    if (!s) return false;
+    if ((s.match(RE_ZH) || []).length) return isFiller(s);
+    if (/^\d{1,3}$/.test(s) || /^[A-Za-z]{1,3}$/.test(s) || /^https?:/i.test(s)) return false;
+    return (s.match(RE_BPMF) || []).length > 0 || /^[\W_]+$/.test(s) || /^\d{4,}$/.test(s) || /(.)\1{4,}/.test(s) || /^[a-z]{4,}$/i.test(s) && !/[aeiouy]/i.test(s) || /\d[a-z]+\d|[a-z]\d+[a-z]/i.test(s);
+  }
+  const isEmptyTalk = v => { const s = sq(v); return EMPTY_WORDS.test(s) || s.length === 1; };
+  function similar(a, b) {
+    a = sq(a); b = sq(b);
+    if (a.length < 4 || b.length < 4) return a && a === b ? 1 : 0;
+    const g = t => { const o = new Set(); for (let i = 0; i < t.length - 1; i++) o.add(t.substr(i, 2)); return o; };
+    const x = g(a), y = g(b); let n = 0;
+    x.forEach(k => { if (y.has(k)) n++; });
+    return 2 * n / (x.size + y.size);
+  }
+  const looksAsked = v => /[?？嗎呢]|什麼|甚麼|怎麼|怎樣|如何|為何|哪|多少|幾|誰|是不是|會不會|能不能|可不可以|有沒有|請問|請告訴|請幫/.test(sq(v));
+  const MARKUP = /^#{1,4}\s|\*\*|\t|[•●▪]|^\s*-{3,}\s*$|^\s*1[.、]\s[\s\S]*\n\s*2[.、]/m;
+  const AI_TALK = /👍|👎|\d{1,2}:\d{2}:\d{2}|你猜是|你可以想到|你覺得.{2,30}[?？]\s*$|想一想[，,]|需要我(幫|再)|要不要我|請告訴我|以下是|為您整理|為主公整理|依教材推演|希望(這|對)你/;
+
+  /* ---------- 題目與作答 ----------
+     item：{ id, g 關卡名稱, stage 第幾關, label, kind: text｜short｜choice｜check｜file｜skip, get(s), opts, ans, long 字數上限, opt 選填, dup:false 不比重複, ask 由 askCheck 處理, sample 網站範例, parts } */
+  const cn = n => '零一二三四五六七八九十'[n] || (n > 10 && n < 20 ? '十' + '一二三四五六七八九'[n - 11] : n);
+  const val = (it, s) => { try { return it.get(s); } catch (e) { return ''; } };
+  function cells(s) {
+    const out = [];
+    items.forEach(it => {
+      if (it.kind !== 'text' && it.kind !== 'short') return;
+      const v = val(it, s);
+      (Array.isArray(v) ? v : [v]).forEach((x, i) => {
+        if (typeof x !== 'string' && typeof x !== 'number') return;
+        out.push({ it: it, n: i, label: it.label + (Array.isArray(v) && v.length > 1 ? '（' + (i + 1) + '）' : ''), v: String(x), sample: !!it.sample && (it.sample || []).some(e => sq(e) === sq(x)) });
+      });
+    });
+    return out;
+  }
+  function filled(it, s) {
+    const v = val(it, s);
+    if (it.kind === 'check') return v === true || v === '1' || v === 1 || String(v).toUpperCase() === 'TRUE';
+    if (it.kind === 'state') return /^✅/.test(String(v || ''));
+    if (it.kind === 'choice') return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== '';
+    if (Array.isArray(v)) return v.length > 0 && v.every(x => sq(x));
+    return !!sq(v);
+  }
+  function wrongPick(it, s) {
+    if (it.kind !== 'choice' || it.ans === undefined || !filled(it, s)) return false;
+    const a = v => [].concat(v).slice().sort().join();
+    return a(val(it, s)) !== a(it.ans);
+  }
+  function buildCopyIndex(list) { // 內容 → 寫過的人
+    copyIdx = {};
+    list.forEach(s => cells(s).forEach(c => {
+      const k = sq(c.v);
+      if (c.it.kind !== 'text' || c.it.dup === false || c.sample || k.length < 12 || isFiller(k)) return;
+      (copyIdx[k] = copyIdx[k] || []);
+      if (!copyIdx[k].some(o => C.acc(o) === C.acc(s))) copyIdx[k].push(s);
+    }));
+  }
+  const list6 = a => a.slice(0, 6).join('、') + (a.length > 6 ? '…等 ' + a.length + ' 格' : '');
+
+  const fold = a => { // 「選擇題 1、選擇題 2、選擇題 5」合成「選擇題 1、2、5」
+    const m = new Map();
+    a.forEach(l => { const x = l.match(/^(.*\D) ?(\d+)$/), k = x ? x[1].trim() : l; if (!m.has(k)) m.set(k, []); m.get(k).push(x ? x[2] : ''); });
+    return Array.from(m).map(x => x[1][0] === '' ? x[0] : x[0] + ' ' + (x[1].length > 4 ? x[1].length + ' 題' : x[1].join('、')));
+  };
+  const nms = a => { // 同一題的好幾格合成一項：練兵筆記（3 格）
+    const m = new Map(); a.forEach(c => m.set(c.it.label, (m.get(c.it.label) || 0) + 1));
+    const o = Array.from(m).map(x => x[0] + (x[1] > 1 ? '（' + x[1] + ' 格）' : ''));
+    return o.slice(0, 6).join('、') + (o.length > 6 ? '…等 ' + o.length + ' 題' : '');
+  };
+
+  /* 回傳 { cats, points, todo, started }；每條只說看得到的事，不評斷通不通順 */
+  function rule(s) {
+    const lazy = [], fix = [], minor = [], paste = [], prog = [], todo = [], cats = [];
+    const step = Math.max(1, Number(C.step(s)) || 1), done = !!C.done(s);
+    const cs = cells(s).filter(c => sq(c.v)), mine = cs.filter(c => !c.sample);
+    const started = step > 1 || items.some(it => it.kind !== 'text' && it.kind !== 'short' && it.kind !== 'skip' && filled(it, s)) || mine.length > 0;
+    if (!started) return { cats: ['還沒開始寫'], points: [], todo: '', started: false };
+    let lazyN = 0;
+    // 亂填
+    const junk = mine.filter(c => c.it.kind === 'short' ? isShortJunk(c.v) : isFiller(c.v) || isEmptyTalk(c.v));
+    if (junk.length) {
+      lazy.push('亂填或只寫一兩個字：' + list6(junk.map(c => c.label + brief(c.v))));
+      todo.push(nms(junk));
+      junk.forEach(c => { lazyN += c.it.kind === 'short' || !isFiller(c.v) ? 0.5 : 1; });
+    }
+    const good = mine.filter(c => junk.indexOf(c) < 0);
+    // 自己的好幾格都寫一樣
+    const same = {};
+    good.forEach(c => { if (c.it.kind === 'text' && c.it.dup !== false && sq(c.v).length >= 4) (same[sq(c.v)] = same[sq(c.v)] || []).push(c); });
+    Object.keys(same).filter(k => same[k].length > 1).forEach(k => { lazy.push('這 ' + same[k].length + ' 格寫的一模一樣：' + nms(same[k])); todo.push(nms(same[k].slice(1))); lazyN += Math.min(3, same[k].length - 1); });
+    // 直接用網站範例
+    const used = cs.filter(c => c.sample && !c.it.opt);
+    if (used.length) minor.push('直接用網站的範例，沒有改成自己的：' + list6(Array.from(new Set(used.map(c => c.it.label)))));
+    // 和同學一樣
+    good.forEach(c => {
+      const o = (copyIdx[sq(c.v)] || []).filter(x => C.acc(x) !== C.acc(s));
+      if (o.length && c.it.kind === 'text') minor.push(c.label + brief(c.v) + '和' + o.slice(0, 3).map(C.name).join('、') + (o.length > 3 ? '等 ' + o.length + ' 人' : '') + '一模一樣');
+    });
+    // 整段貼上
+    const long = [], ui = [];
+    let huge = false;
+    good.filter(c => c.it.kind === 'text').forEach(c => {
+      const n = sq(c.v).length, r = sheetRules[c.it.id] || {}, max = r.max || c.it.long || 120;
+      if (n > max || n > 60 && MARKUP.test(c.v)) { long.push(c); if (n > max * 3) huge = true; }
+      else if (!c.it.ask && AI_TALK.test(c.v)) ui.push(c);
+    });
+    if (long.length) { paste.push('整段貼上、沒有整理：' + list6(long.map(c => c.label + '（' + sq(c.v).length + ' 字）'))); todo.push('貼上的內容用自己的話寫短一點'); }
+    if (ui.length) { paste.push('把 AI 的提問或畫面上的字一起貼進來：' + nms(ui)); todo.push('刪掉多貼的字'); }
+    // 試算表「檢查規則」：老師可以自己改的提醒
+    good.forEach(c => {
+      const r = sheetRules[c.it.id];
+      if (!r || c.n > 0 && !r.each) return;
+      const whole = Array.isArray(val(c.it, s)) && !r.each ? val(c.it, s).join('') : c.v;
+      if (r.need.length && !r.need.some(w => sq(whole).toLowerCase().indexOf(w.toLowerCase()) >= 0)) { fix.push(c.label + '：' + (r.msg || '好像沒有寫到重點')); todo.push(c.label); }
+      if (r.min && sq(whole).length < r.min) { fix.push(c.label + ' 只有 ' + sq(whole).length + ' 個字，希望至少 ' + r.min + ' 個字'); todo.push(c.label); }
+    });
+    // 每站自己的檢查
+    if (C.extra) {
+      const x = C.extra(s, { sq: sq, brief: brief, similar: similar, looksAsked: looksAsked, isFiller: isFiller, askCheck: askCheck }) || {};
+      (x.lazy || []).forEach(t => { lazy.push(t); lazyN += 1; });
+      fix.push.apply(fix, x.fix || []); minor.push.apply(minor, x.minor || []); prog.push.apply(prog, x.prog || []); todo.push.apply(todo, x.todo || []);
+    }
+    // 選擇題
+    const wrong = items.filter(it => wrongPick(it, s) && !it.free);
+    if (wrong.length) { (done ? fix : prog).push('還沒答對：' + list6(fold(wrong.map(it => it.label.length > 16 ? it.label.slice(0, 16) + '…' : it.label)))); if (done) todo.push('答錯的題目再看一次'); }
+    // 進度
+    const need = items.filter(it => !it.opt && it.kind !== 'skip');
+    const blankPassed = need.filter(it => it.stage < step && !filled(it, s) && !(C.hidden && C.hidden(it, s)));
+    const blankNow = done ? [] : need.filter(it => it.stage === step && !filled(it, s) && !(C.hidden && C.hidden(it, s)));
+    const nm = a => { const o = fold(a.map(it => it.label.length > 18 ? it.label.slice(0, 18) + '…' : it.label)); return o.length > 5 ? o.slice(0, 4).join('、') + '…等 ' + o.length + ' 項' : o.join('、'); };
+    if (blankPassed.length) { prog.push('前面的關卡還有空白：' + nm(blankPassed)); todo.push(nm(blankPassed)); }
+    if (!done && step <= C.total) {
+      const none = blankNow.length > 1 && blankNow.length === need.filter(it => it.stage === step).length, rest = C.total - step;
+      prog.push('做到第' + cn(step) + '關' + (rest ? '（後面還有 ' + rest + ' 關）' : '') + (none ? '，這一關還沒開始' : blankNow.length ? '，還沒寫：' + nm(blankNow) : '，都寫了但還沒按過關'));
+    }
+    const lazyCat = lazyN >= 3 || lazyN >= 2 && lazyN >= mine.length * 0.5;
+    if (lazyCat) cats.push('沒用心寫');
+    if (long.length >= 2 || huge || ui.length >= 3) cats.push('整段貼 AI');
+    if (fix.length || done && minor.length >= 2 || !lazyCat && lazyN > 0 || !cats.length && paste.length) cats.push('內容要修正');
+    if (!done || blankPassed.length) cats.push('還沒寫完');
+    if (!cats.length) cats.push('寫完待看');
+    return { cats: cats, points: lazy.concat(fix, minor, paste, prog), todo: Array.from(new Set(todo)).join('；'), started: true };
+  }
+
+  /* 試算表「學習單檢查」的重點（Claude 或老師寫的）只在學生沒再改過時當主角；改過就用規則重算，舊的收起來備查 */
+  function checkOf(s) {
+    const r = reviews[String(C.acc(s)).trim().toLowerCase()] || null, ru = rule(s), time = C.time(s);
+    let hand = null;
+    if (r) {
+      hand = {
+        cats: String(r['分類'] || '').split(/[、,，]/).map(x => x.trim()).filter(Boolean), points: String(r['重點'] || '').split('\n').map(x => x.trim()).filter(Boolean),
+        todo: String(r['要補寫'] || ''), basis: String(r['依據存檔時間'] || ''), checkedAt: String(r['檢查日期'] || ''), fp: String(r['作答指紋'] || ''),
+        by: String(r['寫的人'] || '').trim() === '老師' ? '✍️ 老師寫的重點' : '🤖 Claude 看過的重點'
+      };
+      if (!hand.cats.length && !hand.points.length) hand = null;
+    }
+    const stale = !!hand && (hand.fp && s.fp ? hand.fp !== s.fp : timeKey(time) !== timeKey(hand.basis)); // 有指紋就比內容，重新存檔但沒改內容不算改過
+    const useHand = !!hand && !stale;
+    return { s: s, cats: useHand && hand.cats.length ? hand.cats : ru.cats, stale: stale, useHand: useHand, hand: hand, rule: ru, time: ru.started ? time : '' };
+  }
+
+  /* ---------- 畫面 ---------- */
+  const tags = c => c.cats.map(k => { const m = cat(k); return '<span class="ck-tag ' + m.cls + '">' + m.ico + ' ' + esc(k) + '</span>'; }).join('');
+  const ul = p => p.length ? '<ul class="ck-points">' + p.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+  const todoHtml = t => t ? '<div class="ck-todo"><b>要補寫</b>' + esc(t) + '</div>' : '';
+  function bodyHtml(c) {
+    const h = c.hand, r = c.rule, src = (cls, t) => '<div class="ck-src ' + cls + '">' + t + '</div>';
+    if (c.useHand) return src('hand', h.by + (h.checkedAt ? '（' + esc(h.checkedAt) + '）' : '')) + ul(h.points) + todoHtml(h.todo) + (r.points.length ? '<details class="ck-more"><summary>⚙️ 規則現在抓到 ' + r.points.length + ' 點</summary>' + ul(r.points) + '</details>' : '');
+    return (c.stale ? '<div class="ck-stale">✏️ 檢查後改過（' + esc(shortTime(c.time)) + '），已依新內容重新檢查</div>' : '') +
+      (r.points.length ? src('rule', '⚙️ 規則檢查') + ul(r.points) + todoHtml(r.todo) : r.started ? src('rule', '⚙️ 規則沒抓到問題，寫得好不好請老師看') : '') +
+      (h ? '<details class="ck-more"><summary>上次 ' + h.by.replace(/^\S+ /, '') + '（依 ' + esc(h.basis || h.checkedAt || '之前') + ' 的內容）</summary><div>' + esc(h.cats.join('、')) + '</div>' + ul(h.points) + todoHtml(h.todo) + '</details>' : '');
+  }
+  const sayText = () => '檢查學習單：' + C.site;
+  function reqLine() {
+    if (!req) return ''; // 後端還沒更新時不顯示
+    const cls = C.cls ? C.cls() : '', wait = req.waiting || [], last = req.last, nm = c => c ? c + ' 班' : '全部';
+    const cover = wait.some(w => !w.className || w.className === cls);
+    return '<div class="ck-bar"><button class="ck-btn" data-ck="ask"' + (cover ? ' disabled' : '') + '>🤖 請 Claude 細看' + (cls ? ' ' + esc(cls) + ' 班' : '') + '</button><span class="ck-note">' +
+      (wait.length ? wait.map(w => '⏳ ' + esc(shortTime(w.at)) + ' 已記下（' + esc(nm(w.className)) + '）').join('<br>') + '<br><b>接著到 Claude 的「資訊課規劃」頻道說「' + esc(sayText()) + '」，Claude 才會開始看。</b>看完後回來按「重新檢查」。'
+        : '理由通不通順、是不是自己寫的，可以請 Claude 再看一次。按下後，到 Claude 的「資訊課規劃」頻道說「' + esc(sayText()) + '」。') +
+      (last ? '<br>✅ Claude 上次看完：' + esc(shortTime(last.at)) + '（' + esc(nm(last.className)) + (last.note ? '，' + esc(last.note) : '') + '）' : '') + '</span></div>';
+  }
+  const isTest = s => (C.testAccounts || []).concat('ptc100', 'ptctest1225', '699-40').indexOf(String(C.acc(s)).toLowerCase()) >= 0;
+  // 網站上方的標題列會固定在畫面上，姓名要停在它下面才看得到
+  function headH() { const h = Array.from(document.querySelectorAll('header,.header')).find(x => x.offsetHeight && /sticky|fixed/.test(getComputedStyle(x).position)); return h ? h.offsetHeight : 0; }
+  function render(list) {
+    const pool = (list || []).filter(s => !isTest(s)), res = pool.map(checkOf);
+    const known = CATS.map(c => c.key);
+    res.forEach(c => { if (known.indexOf(c.cats[0]) < 0) known.push(c.cats[0]); });
+    const groups = known.map(k => ({ m: cat(k), items: res.filter(c => c.cats[0] === k) })).filter(g => g.items.length);
+    const ed = res.filter(c => c.stale), opts = (ed.length ? [{ m: EDITED, items: ed }] : []).concat(groups), pick = opts.find(g => g.m.key === filter);
+    if (!pick) filter = '';
+    const chip = (k, m, n) => '<button class="ck-chip ' + m.cls + (filter === k ? ' on' : '') + '" data-ck="filter" data-k="' + esc(k) + '">' + m.ico + ' ' + esc(k || '全部') + ' <b>' + n + '</b></button>';
+    const byNew = (a, b) => timeKey(b.time).localeCompare(timeKey(a.time)) || String(C.acc(a.s)).localeCompare(String(C.acc(b.s)));
+    const card = c => '<article class="ck-card ' + cat(c.cats[0]).cls + '"><div class="ck-name"><div class="ck-name-in"><span class="ck-who">' + esc(C.name(c.s)) + '</span><span class="ck-sub">' + esc(C.sub ? C.sub(c.s) : C.acc(c.s)) + '</span>' +
+      '<button class="ck-btn sm" data-ck="open" data-k="' + esc(C.acc(c.s)) + '">看作答</button>' + (c.time ? '<span class="ck-time">🕒 ' + esc(shortTime(c.time)) + '</span>' : '') + '</div></div><div class="ck-main"><div>' + tags(c) + '</div>' + bodyHtml(c) + '</div></article>';
+    const shown = (pick ? pick.items : res).slice().sort(byNew), cards = shown.filter(c => c.rule.started || c.hand), names = shown.filter(c => !(c.rule.started || c.hand));
+    const tests = (list || []).length - pool.length;
+    return '<div class="ck-wrap" style="--ck-top:' + headH() + 'px"><div class="ck-bar"><button class="ck-btn go" data-ck="recheck">🔄 重新檢查</button><span class="ck-note">' + (loadedAt ? '檢查時間 ' + esc(loadedAt) + '。' : '') + '學生改完按一下，就用最新內容重新檢查。</span></div>' + reqLine() +
+      (res.length ? '<div class="ck-chips">' + chip('', { ico: '📋', cls: 'ck-slate' }, res.length) + opts.map(g => chip(g.m.key, g.m, g.items.length)).join('') + '</div>' +
+        '<h3 class="ck-h">' + (pick ? pick.m.ico + ' ' + esc(pick.m.key) : '📋 全部') + '（' + shown.length + ' 人）<span class="ck-note">' + (C.timeNote || '最新存的在最上面') + '</span></h3>' : '<p class="ck-empty">還沒有學生作答。</p>') +
+      (cards.length ? '<div class="ck-grid">' + cards.map(card).join('') + '</div>' : '') +
+      (names.length ? '<h3 class="ck-h">⚪ 還沒開始寫（' + names.length + ' 人）</h3><div class="ck-names">' + names.map(c => '<button class="ck-mini" data-ck="open" data-k="' + esc(C.acc(c.s)) + '">' + esc(C.name(c.s)) + '</button>').join('') + '</div>' : '') +
+      (tests ? '<p class="ck-note" style="margin-top:12px">測試帳號 ' + tests + ' 個不列入檢查。</p>' : '') + '</div>';
+  }
+  function detail(s) { // 看一位學生時，放在作答上面
+    if (!s || isTest(s)) return '';
+    const c = checkOf(s);
+    return '<div class="ck-wrap"><div class="ck-card one ' + cat(c.cats[0]).cls + '"><div class="ck-main"><div>' + tags(c) + '</div>' + bodyHtml(c) + '</div></div></div>';
+  }
+
+  /* ---------- 資料與按鍵 ---------- */
+  function fpOf(s) { return items.map(it => { const v = val(it, s); return JSON.stringify(v === undefined ? '' : v); }).join('|') + '|' + C.step(s); }
+  function setData(list, res) {
+    all = list || []; res = res || {};
+    reviews = {};
+    (res.reviews || []).forEach(r => { const k = String(r['帳號'] || '').trim().toLowerCase(); if (k) reviews[k] = r; });
+    req = res.checkRequest || null;
+    sheetRules = {};
+    (res.checkRules || []).forEach(r => {
+      const id = String(r['欄位代號'] || '').trim();
+      if (!id || /^(否|停用|0|FALSE)$/i.test(String(r['啟用'] || '').trim())) return;
+      sheetRules[id] = { need: String(r['要提到其中一個詞'] || '').split(/[、,，|]/).map(sq).filter(Boolean), msg: String(r['沒提到時顯示'] || '').trim(), min: Number(r['最少字數']) || 0, max: Number(r['最多字數']) || 0 };
+    });
+    buildCopyIndex(all);
+    loadedAt = new Date().toTimeString().slice(0, 5);
+    if (rechecking) {
+      const n = all.filter(s => before[C.acc(s)] !== fpOf(s)).length;
+      C.toast('🔎 已用最新內容重新檢查，' + (n ? n + ' 人的作答有更新' : '沒有新的更新'), 'success');
+    }
+    rechecking = false; before = {};
+  }
+  function recheck() { all.forEach(s => { before[C.acc(s)] = fpOf(s); }); rechecking = true; C.reload(); }
+  async function ask(btn) {
+    const t = btn.textContent;
+    btn.disabled = true; btn.textContent = '送出中…';
+    try {
+      const res = await C.post({ action: 'requestCheck', className: C.cls ? C.cls() : '' });
+      if (!res || !(res.ok || res.success)) throw new Error(res && (res.error || res.message) || '送出失敗，請再按一次');
+      req = res.checkRequest || req;
+      C.refresh();
+      C.toast('🤖 已記下，請到「資訊課規劃」頻道說「' + sayText() + '」', 'success');
+    } catch (e) { btn.disabled = false; btn.textContent = t; C.toast(e.message || '送出失敗，請再按一次', 'error'); }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-ck]');
+    if (!b || !C) return;
+    const a = b.getAttribute('data-ck'), k = b.getAttribute('data-k') || '';
+    if (a === 'recheck') { b.disabled = true; b.textContent = '重新檢查中…'; recheck(); }
+    else if (a === 'ask') ask(b);
+    else if (a === 'filter') { filter = filter === k ? '' : k; C.refresh(); }
+    else if (a === 'open') C.open(k);
+  });
+  /* 「我問 AI 的問題／AI 怎麼回答」兩格常見的狀況：問題欄不是問題、兩格一樣、寫反了、把 AI 的反問也貼進來 */
+  function askCheck(q, a) {
+    const o = { fix: [], minor: [], todo: [] }, Q = sq(q), A = sq(a);
+    if (!Q || isFiller(Q)) return o;
+    const askQ = looksAsked(Q), askA = !!A && /^(顧問|教官|軍師|請問|請告訴)|^.{4,40}[?？]$/.test(A);
+    if (A && similar(Q, A) >= 0.7) { o.fix.push('問題和回答寫的幾乎一樣'); o.todo.push('回答用自己的話寫'); }
+    else if (!askQ && askA) { o.fix.push('問題和回答好像寫反了：回答欄寫的是問題' + brief(a)); o.todo.push('問題和回答對調'); }
+    else {
+      if (!askQ) { o.fix.push('問題欄寫的不像問題：' + brief(q)); o.todo.push('把問題寫成問句'); }
+      if (askA) { o.fix.push('回答欄寫的是問題：' + brief(a)); o.todo.push('回答'); }
+      else if (A.length > 30 && /[?？][」』"]?.{0,3}$/.test(A)) { o.minor.push('回答最後一句是 AI 反過來問的話，可能是整段貼上'); o.todo.push('回答用自己的話寫'); }
+    }
+    return o;
+  }
+  /* 統一版面的 CC_ITEMS 轉成這裡的題目；o.set = { 欄位代號: {kind, long, opt, dup, sample…} }，o.stage(it, i) 自訂關卡 */
+  function fromCC(list, o) {
+    o = o || {};
+    const gs = Array.from(new Set(list.map(i => i.g))), J = v => { try { return (typeof v === 'string' ? JSON.parse(v || '{}') : v) || {}; } catch (e) { return {}; } };
+    // 卡片上的題目名稱要短：「題 1｜…」→「第一關選擇題 1」；太長的只留「｜」前面，或前 14 個字
+    const short = (it, st) => {
+      const l = String(it.label), n = l.match(/^題 ?(\d+)/), h = l.split('｜')[0].trim();
+      return n ? '第' + (['一', '二', '三', '四', '五', '六'][st - 1] || st) + '關選擇題 ' + n[1] : l.length > 16 && h && h.length < l.length ? h : l.length > 18 ? l.slice(0, 14) + '…' : l;
+    };
+    return list.map((it, i) => {
+      const id = it.k || it.key || 'i' + i;
+      return Object.assign({
+        id: id, g: it.g, stage: o.stage ? o.stage(it, i) : gs.indexOf(it.g) + 1, label: short(it, o.stage ? o.stage(it, i) : gs.indexOf(it.g) + 1),
+        kind: { choice: 'choice', check: 'check', photo: 'file', url: 'file' }[it.type] || 'text', opts: it.opts, ans: it.ans,
+        get: s => it.get ? it.get(s, J) : it.src ? J(s[it.src])[it.k] : s[it.key]
+      }, (o.set || {})[id] || {});
+    });
+  }
+  return {
+    init(cfg) { C = cfg; items = cfg.items; }, setData: setData, render: render, detail: detail, fromCC: fromCC, failed() { rechecking = false; },
+    _: { rule: s => rule(s), checkOf: checkOf, isFiller: isFiller, isShortJunk: isShortJunk, timeKey: timeKey }
+  };
+})();
+</script>
+<script>
+/* 檢查重點：這一站的設定 */
+CK.init(Object.assign({
+  acc: s => s.account, name: s => s.name, time: s => s.updatedAt, step: s => s.step, total: TOTAL_STEPS, done: s => s.completed,
+  open: acc => openStudentDetail(acc), refresh: () => renderStudents(), reload: () => loadStudents(),
+  post: d => callGAS_POST(Object.assign({ pwd: teacherPwd }, d)), toast: showToast
+}, { site: '防震特攻隊',
+  items: CK.fromCC(CC_ITEMS, { set: {
+    eduQuestion: { ask: 1 }, eduAnswer: { ask: 1, long: 180 }, eduVerify: { kind: 'skip' }, w1: { label: '學習單 1 地震原因' }, w2: { label: '學習單 2 震度和規模', long: 160 }, w2b: { label: '學習單 2-1' }, w3: { label: '學習單 3 臺灣的地震成因', long: 160 },
+    w4: { kind: 'short', label: '學習單 4 避難口訣' }, w5: { label: '學習單 5 要遠離的東西' }, w6: { label: '學習單 6 保護自己的物品' }, w7: { label: '學習單 7 適合躲的地方' },
+    campus: { kind: 'skip' }, zone: { kind: 'skip' }, canvaTitle: { kind: 'short' } } }),
+  cls: () => '',
+  extra: (s, h) => h.askCheck(s.eduQuestion, s.eduAnswer) }));
+</script>
+<script>
 /* ===== 統一版面 v1.0｜教師主控台：全班總表／看一題／看一位學生 =====
    每站只要一份 CC_ITEMS：登記學生「所有」填寫的項目。
    type: text 文字｜choice 選擇題（存選項號碼）｜check 打勾｜html 其他   */
 (function () {
   const esc = escapeHtml, items = CC_ITEMS;
   const stages = [...new Set(items.map(i => i.g))];
-  let mode = 'all', qi = 0, si = 0;
+  let mode = 'ck', qi = 0, si = 0;
   const jobj = v => { try { return (typeof v === 'string' ? JSON.parse(v || '{}') : v) || {}; } catch (e) { return {}; } };
   const has = v => Array.isArray(v) ? v.some(x => String(x || '').trim()) : !(v === undefined || v === null || String(v).trim() === '');
   function raw(it, s) {
@@ -2328,7 +2700,7 @@ const CC_ITEMS=[{g:ccS[0],key:'kpShot',label:'因材網完成截圖',type:'photo
     if (si >= list.length) si = 0;
     const s = list[si];
     return '<div class="cc-pick"><button aria-label="上一位" onclick="CC.s(-1)">‹</button><select class="select" aria-label="選學生" onchange="CC.setS(this.value)">' + list.map((x, i) => '<option value="' + i + '"' + (i === si ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select><button aria-label="下一位" onclick="CC.s(1)">›</button></div>' +
-      '<div class="cc-one-bar"><div><span class="who-name">' + esc(s.name) + '</span><span style="font-size:16px">' + (s.completed ? '🏆 已完賽' : '目前第 ' + Math.min(s.step, TOTAL_STEPS) + ' 關') + '｜' + (s.xp || 0) + ' XP</span></div>' + kebabHtml(s) + '</div>' +
+      '<div class="cc-one-bar"><div><span class="who-name">' + esc(s.name) + '</span><span style="font-size:16px">' + (s.completed ? '🏆 已完賽' : '目前第 ' + Math.min(s.step, TOTAL_STEPS) + ' 關') + '｜' + (s.xp || 0) + ' XP</span></div>' + kebabHtml(s) + '</div>' + CK.detail(s) +
       stages.map((g, gi) => { const its = items.filter(i => i.g === g); return '<details class="acc" id="ccg' + gi + '" open><summary>' + esc(g) + '</summary><div class="acc-body">' + its.map(it => '<div class="cc-item"><div class="ql">' + esc(it.label) + '</div><div class="al">' + ans(it, s) + '</div></div>').join('') + '</div></details>'; }).join('') +
       (ex => ex.length ? '<details class="acc"><summary>其他欄位（舊版作答）</summary><div class="acc-body">' + ex.map(e => '<div class="cc-item"><div class="ql">' + esc(e[0]) + '</div><div class="al">' + plain(e[1]) + '</div></div>').join('') + '</div></details>' : '')(extras(s));
   }
@@ -2352,9 +2724,9 @@ const CC_ITEMS=[{g:ccS[0],key:'kpShot',label:'因材網完成截圖',type:'photo
     const list = filteredStudents();
     renderStats(list);
     $('statsBox').querySelectorAll('.small').forEach(e => e.textContent = e.textContent.replace('學員人數', '人數'));
-    $('viewTeacher').classList.toggle('cc-compact', mode !== 'all');
-    seg.innerHTML = [['all', '全班總表'], ['q', '看一題'], ['one', '看一位學生']].map(a => '<button class="' + (a[0] === mode ? 'on' : '') + '" onclick="CC.set(\'' + a[0] + '\')">' + a[1] + '</button>').join('');
-    $('teacherBox').innerHTML = !list.length ? '<div class="card muted center">目前沒有學員資料</div>' : mode === 'all' ? viewAll(list) : mode === 'q' ? viewQ(list) : viewOne(list);
+    $('viewTeacher').classList.toggle('cc-compact', mode !== 'all' && mode !== 'ck');
+    seg.innerHTML = [['ck', '🔎 檢查重點'], ['all', '全班總表'], ['q', '看一題'], ['one', '看一位學生']].map(a => '<button class="' + (a[0] === mode ? 'on' : '') + '" onclick="CC.set(\'' + a[0] + '\')">' + a[1] + '</button>').join('');
+    $('teacherBox').innerHTML = !list.length ? '<div class="card muted center">目前沒有學員資料</div>' : mode === 'ck' ? CK.render(list) : mode === 'all' ? viewAll(list) : mode === 'q' ? viewQ(list) : viewOne(list);
   };
   openStudentDetail = function (acc) { CC.open(acc); };
   CC.extras = extras;

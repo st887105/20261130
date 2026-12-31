@@ -1,6 +1,7 @@
 /**
  * 車城國小｜校園防震特攻隊 — GAS 後端（智慧路由：GET=JSONP、POST=text/plain）
- * 版本：v1.6（2026-12-28）全班同時登入、存檔不再排隊等同一把鎖
+ * 版本：v1.7（2026-12-31）教師主控台「檢查重點」
+ * 　上一版：v1.6（2026-12-28）全班同時登入、存檔不再排隊等同一把鎖
  * 　上一版：v1.0（2026-11-30）
  *
  * 安裝步驟：
@@ -20,7 +21,7 @@ const MAX_PHOTOS = 3;
 const MAX_FIELD_LEN = 20000;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const TZ = 'Asia/Taipei';
-const BACKEND_VERSION = 'v1.6';
+const BACKEND_VERSION = 'v1.7';
 const SAVE_DEADLINE_MS = 60000; // 一次存檔卡超過這個時間就放棄寫入，避免很久以前的內容蓋掉新的
 
 const STUDENT_HEADERS = ['account', 'name', 'step', 'xp', 'completed',
@@ -93,7 +94,10 @@ function route(p, method) {
     case 'removePhoto': return removePhoto(p);
     case 'getStudents':
       if (!checkPwd(p.pwd)) return { ok: false, error: '教師密碼錯誤' };
-      return { ok: true, data: allStudents() };
+      return withChecks(allStudents());
+    case 'requestCheck':
+      if (!checkPwd(p.pwd)) return { ok: false, error: '教師密碼錯誤' };
+      return ckRequest_(getSS(), p.className);
     case 'resetStudent':
       if (!checkPwd(p.pwd)) return { ok: false, error: '教師密碼錯誤' };
       return resetStudent(p.account);
@@ -456,3 +460,88 @@ function setupDatabase() {
   const msg = '✅ 資料庫建置完成！\n\n1. 請到 Config 工作表把 teacherPwd 改成你的教師密碼\n2. 照片會存在雲端硬碟資料夾：\n' + root.getUrl() + '\n3. 接著部署為網頁應用程式（執行身分：我／存取權：所有人）';
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
 }
+
+/* ===================== 檢查重點 v1.0（2026-12-31）=====================
+ * 三個分頁：學習單檢查（Claude 或老師寫的重點）、檢查申請（請 Claude 細看）、檢查規則（老師可以自己改的提醒）
+ * 只有帶教師密碼的 getStudents、requestCheck 會用到，學生登入、存檔都不經過這裡，也不使用學生存檔的鎖。
+ */
+const CK_REVIEW = '學習單檢查', CK_REQUEST = '檢查申請', CK_RULES = '檢查規則';
+const CK_REVIEW_HEADERS = ['帳號', '姓名', '班級', '分類', '重點', '要補寫', '依據存檔時間', '檢查日期', '寫的人', '作答指紋'];
+const CK_REQUEST_HEADERS = ['申請時間', '班級', '狀態', '完成時間', '檢查人數', '說明'];
+function ckRows_(ss, name) { // 分頁還沒建立時回空的，不影響主控台
+  try {
+    const sh = ss.getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2) return [];
+    const v = sh.getDataRange().getDisplayValues(), h = v[0].map(x => x.trim());
+    return v.slice(1).map((r, i) => { const o = { _row: i + 2 }; h.forEach((k, j) => { if (k) o[k] = r[j]; }); return o; });
+  } catch (e) { return []; }
+}
+function ckSheet_(ss, name, headers) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name, ss.getNumSheets());
+    sh.getRange(1, 1, sh.getMaxRows(), headers.length).setNumberFormat('@');
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function ckFp_(s, fields) { // 作答內容的指紋：只重新存檔、內容沒變時不會變
+  const t = fields.map(k => String(s[k] === undefined || s[k] === null ? '' : typeof s[k] === 'object' ? JSON.stringify(s[k]) : s[k]).replace(/"_(updated|complete)":[^,}]*,?/g, '')).join('\u001f');
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, t, Utilities.Charset.UTF_8).slice(0, 6).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+function ckTime_(t) { // 9:08 和 09:08 視為同一時間
+  const m = String(t || '').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})(?:\D+(\d{1,2}):(\d{2}))?/);
+  return m ? m.slice(1).map(x => ('0' + (x || 0)).slice(-2)).join('') : '';
+}
+function ckState_(ss) {
+  const out = { waiting: [], last: null };
+  ckRows_(ss, CK_REQUEST).forEach(r => {
+    if (r['狀態'] === '等待中') out.waiting.push({ at: r['申請時間'], className: r['班級'] });
+    else if (r['狀態'] === '已完成') out.last = { at: r['完成時間'], className: r['班級'], note: r['檢查人數'] ? '看了 ' + r['檢查人數'] + ' 人' : '' };
+  });
+  return out;
+}
+/* getStudents 多回傳的內容；students 每一筆會加上 fp */
+function ckExtras_(ss, students, keyName, timeName, fields) {
+  const by = {};
+  students.forEach(s => { s.fp = ckFp_(s, fields); by[String(s[keyName]).trim().toLowerCase()] = s; });
+  const reviews = ckRows_(ss, CK_REVIEW);
+  reviews.forEach(r => { // 新寫的重點還沒有指紋：存檔時間對得上就補上去
+    const s = by[String(r['帳號'] || '').trim().toLowerCase()];
+    if (!s || r['作答指紋'] || !r['依據存檔時間'] || ckTime_(r['依據存檔時間']) !== ckTime_(s[timeName])) return;
+    r['作答指紋'] = s.fp;
+    try { ss.getSheetByName(CK_REVIEW).getRange(r._row, CK_REVIEW_HEADERS.length).setNumberFormat('@').setValue(s.fp); } catch (e) {}
+  });
+  return { reviews: reviews, checkRequest: ckState_(ss), checkRules: ckRows_(ss, CK_RULES) };
+}
+/* 請 Claude 細看：只記一筆，不會自動開始 */
+function ckRequest_(ss, className) {
+  const cls = String(className || '').trim();
+  if (!/^[\w\u4E00-\u9FFF-]{0,10}$/.test(cls)) return { ok: false, success: false, error: '班級格式錯誤', message: '班級格式錯誤' };
+  const lock = LockService.getDocumentLock(); // 和學生存檔的鎖分開
+  if (lock && !lock.tryLock(5000)) return { ok: false, success: false, error: '系統忙碌，請再按一次', message: '系統忙碌，請再按一次' };
+  try {
+    if (!ckState_(ss).waiting.some(w => !w.className || w.className === cls)) {
+      const sh = ckSheet_(ss, CK_REQUEST, CK_REQUEST_HEADERS), row = sh.getLastRow() + 1;
+      sh.getRange(row, 1, 1, CK_REQUEST_HEADERS.length).setNumberFormat('@').setValues([[Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm'), cls, '等待中', '', '', '']]);
+      SpreadsheetApp.flush();
+    }
+    return { ok: true, success: true, checkRequest: ckState_(ss) };
+  } finally { if (lock) lock.releaseLock(); }
+}
+/* 老師直接在「學習單檢查」改分類、重點、要補寫時，記下是老師寫的；指紋清空，下次打開主控台再補 */
+function ckOnEdit_(e, sheetName, keyName, timeName) {
+  try {
+    const rg = e.range, sh = rg.getSheet();
+    if (sh.getName() !== CK_REVIEW || rg.getColumn() > 6 || rg.getLastColumn() < 4) return;
+    const v = e.source.getSheetByName(sheetName).getDataRange().getDisplayValues(), k = v[0].indexOf(keyName), t = v[0].indexOf(timeName), saved = {};
+    v.slice(1).forEach(r => { const a = String(r[k]).trim().toLowerCase(); if (a && !(a in saved)) saved[a] = r[t]; });
+    for (let i = Math.max(rg.getRow(), 2); i <= rg.getLastRow(); i++) {
+      const acc = String(sh.getRange(i, 1).getDisplayValue()).trim().toLowerCase();
+      if (acc) sh.getRange(i, 7, 1, 4).setNumberFormat('@').setValues([[saved[acc] || '', Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd'), '老師', '']]);
+    }
+  } catch (err) { console.error(err); }
+}
+function withChecks(list) { return Object.assign({ ok: true, data: list }, ckExtras_(getSS(), list, 'account', 'updatedAt', EDITABLE_FIELDS)); }
+function onEdit(e) { ckOnEdit_(e, 'Students', 'account', 'updatedAt'); }
